@@ -1,36 +1,56 @@
 # Savena Petcare
 
-Landing page dan portal dokter yang mengikuti referensi desain Savena. Semua data pasien, pemilik, kunjungan, dan antrean adalah data simulasi.
+**Website klinik hewan dan portal dokter untuk Savena Petcare di Gedangan, Sidoarjo.**
 
-## Jalankan di laptop
+Sebelum berkunjung, pemilik hewan bisa mengenal layanan Savena, mengecek jam buka, dan menemukan lokasi serta kontak klinik. Di portal ambulator, dokter bisa mendaftarkan pasien, mengelola antrean, dan membuka riwayat pemeriksaan. Satu profil pemilik dapat terhubung ke beberapa hewan, masing-masing dengan catatan kunjungannya sendiri.
 
-Butuh Node.js 22.12+ atau Node.js 20.19+.
+## Untuk pemilik hewan
 
-```powershell
-npm.cmd install
-npm.cmd run dev
+Halaman publik memperkenalkan layanan pemeriksaan dan pengobatan hewan, grooming, penitipan, serta petshop. Pemilik juga bisa mengenal dokter, mengetahui apa yang perlu ditanyakan setelah pemeriksaan, dan membuka petunjuk arah ke klinik. **Resepsionis Virtual** menjawab pertanyaan umum seputar jam buka, lokasi, dan cara menghubungi klinik untuk menanyakan layanan atau tarif.
+
+## Untuk dokter hewan
+
+| Area portal | Yang bisa dilakukan |
+| --- | --- |
+| **Ringkasan Klinik** | Melihat tren kunjungan, distribusi diagnosis, dan proporsi layanan. Filter tersedia menurut bulan dan spesies, dengan opsi ekspor rekap ke CSV. |
+| **Data Pasien & Pemilik** | Mendaftarkan hewan bersama pemilik baru atau menggunakan profil pemilik yang sudah terdaftar. Pasien bisa dicari lewat nama, ID, atau nomor telepon pemilik dan difilter menurut spesies atau status kunjungan. |
+| **Antrean dan Rekam Medis** | Mendaftarkan pasien ke antrean, memanggil pasien ke ruang periksa, serta mencatat keluhan, diagnosis, dan tindakan. Riwayat pemeriksaan bisa dibuka dari profil pasien. |
+
+## Teknologi
+
+- **Antarmuka** menggunakan React, React Router, Vite, dan CSS. Grafik klinik dibuat dengan Chart.js.
+- **API** menggunakan Node.js dan Express, dengan Joi untuk validasi masukan dan JWT untuk sesi dokter.
+- **Penyimpanan** menggunakan skema PostgreSQL. PGlite menjalankan basis data secara lokal, sedangkan driver `pg` mendukung sambungan ke server PostgreSQL.
+
+```text
+src/
+  pages/landing/            Halaman publik dan resepsionis virtual
+  pages/portal/dashboard/   Ringkasan, antrean, dan log rekam medis
+  pages/portal/patients/    Daftar, profil, dan formulir pasien
+  pages/portal/components/  Komponen dan formulir portal
+  shared/                   Komponen bersama, akses API, dan gaya dasar
+server/                     API, autentikasi, dan akses basis data
+db/                         Skema dan tabel antrean PostgreSQL
+public/media/               Aset ilustrasi klinik dan hewan
 ```
 
-- [Landing page](http://localhost:5173/)
-- [Dashboard dokter](http://localhost:5173/dokter). Pilih **Isi akun demo**, lalu **Masuk ke Portal**.
-- [Data Pasien & Pemilik](http://localhost:5173/dokter/pasien). Dari portal, cari pasien atau gunakan **Tambah Pemilik & Hewan** untuk mendaftarkan hewan bersama pemilik baru maupun pemilik terdaftar.
-- Akun demo `dokter@savena.test` dengan kata sandi `savena-demo-2026`.
+## Menjalankan proyek
 
-## Yang bisa dicoba
+Gunakan Node.js 22.12 atau lebih baru.
 
-- Landing page dengan navigasi bagian, resepsionis demo yang menjawab pertanyaan umum, lokasi, dan penyiapan pesan WhatsApp.
-- Dashboard dengan filter periode dan spesies, grafik kunjungan, antrean, data pasien/pemilik, dan log ambulator. Coba selesaikan antrean **Mochi** melalui **Input Ambulator** sebelum memanggil pasien berikutnya.
-- Cari riwayat pasien, lihat detail catatan, unduh CSV, atau gunakan dialog cetak browser untuk menyimpan PDF.
+```sh
+git clone https://github.com/Novian74/savena-petcare.git
+cd savena-petcare
+npm ci
+npm run dev
+```
 
-## Struktur dan data
+Jika PowerShell memblokir skrip `npm`, gunakan `npm.cmd ci` dan `npm.cmd run dev`.
 
-- `src/pages/landing/` memuat landing page beserta CSS-nya.
-- `src/pages/portal/` memuat portal dokter. Folder `dashboard/` memuat ringkasan dan grafik, folder `patients/` memuat daftar dan formulir pasien, dan folder `components/` memuat komponen bersama di portal.
-- `src/shared/` memuat komponen, akses API, serta gaya dasar untuk landing page dan portal.
-- `server/` memuat Express API, validasi Joi, dan login JWT. `db/schema.sql` memakai skema PostgreSQL yang sudah ada di workspace.
-- Data demo tersimpan secara lokal di `.demo/postgres` melalui PGlite. Untuk mengarahkan aplikasi ke PostgreSQL server dengan driver `pg`, isi `DATABASE_URL` di `.env` menggunakan database khusus demo yang masih kosong. Contohnya ada di [`.env.example`](.env.example).
-- Chatbot menjawab dari aturan demo di server. Untuk mengaktifkan tautan resmi WhatsApp, isi `VITE_WHATSAPP_NUMBER` dengan nomor klinik dalam format internasional tanpa tanda plus di `.env`, lalu jalankan ulang aplikasi.
-- Foto di `public/media/` adalah ilustrasi hasil ImageGen. Brief-nya adalah foto vertikal dokter hewan di klinik Indonesia bersama kucing dan anjing, serta potret ilustrasi dokter dengan seragam teal dan stetoskop.
-- `public/media/patient-portraits.jpg` dibuat dengan ImageGen bawaan. Prompt-nya meminta empat foto dalam kisi 2×2 berisi kucing Persia putih, poodle aprikot, kucing tabby perak, dan kelinci Holland Lop abu-abu dalam pencahayaan klinik yang lembut, tanpa teks atau bingkai.
+- [Halaman publik](http://127.0.0.1:5173/)
+- [Portal dokter](http://127.0.0.1:5173/dokter)
+- [Data Pasien & Pemilik](http://127.0.0.1:5173/dokter/pasien), setelah masuk ke portal
 
-Jalankan `npm.cmd run build` untuk membangun UI dan `npm.cmd start` untuk membuka hasil build bersama API.
+Gunakan opsi pengisian akun bawaan di halaman masuk untuk akses lokal. Aplikasi mengisi basis data lokal dengan data pasien dan kunjungan fiktif saat pertama dijalankan.
+
+Lihat [contoh konfigurasi](.env.example) untuk menghubungkan server PostgreSQL atau mengatur nomor WhatsApp klinik. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.
