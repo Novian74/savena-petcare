@@ -94,13 +94,13 @@
 .portal-sidebar nav :is(a, button):hover {
   background: #e6effb;
 }
-.portal-sidebar nav a.active {
+.portal-sidebar nav .active {
   background: #0c365f;
   color: white;
   border-left: 4px solid #00b7d7;
   box-shadow: 0 3px 9px #072d5932;
 }
-.portal-sidebar nav a.active svg {
+.portal-sidebar nav .active svg {
   color: #a1e8f1;
 }
 .sidebar-profile {

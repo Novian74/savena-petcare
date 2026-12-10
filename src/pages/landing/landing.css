@@ -721,7 +721,7 @@
   gap: clamp(30px, 4.1vw, 65px);
 }
 .address-card {
-  margin: 23px 0;
+  margin-top: 23px;
   display: grid;
   gap: 14px;
   border: 1px solid var(--line);
@@ -766,31 +766,6 @@
 .address-hours dd {
   margin: 0;
   font-weight: 740;
-}
-.emergency {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  color: #a22040;
-  border: 1px solid #ffc4d0;
-  border-radius: 16px;
-  background: #fff0f2;
-  font-size: 12px;
-}
-.emergency span {
-  flex: 1;
-}
-.emergency small {
-  display: block;
-  font-size: 11px;
-}
-.emergency .btn {
-  min-height: 29px;
-  padding: 5px 10px;
-  background: #c71c49;
-  color: white;
-  font-size: 11px;
 }
 .map-frame {
   width: 100%;
@@ -997,8 +972,13 @@
   }
   .hero h1 {
     font-size: clamp(40px, 9vw, 60px);
+    letter-spacing: -0.04em;
     line-height: 1.05;
     margin-block: 20px;
+  }
+  .hero h1 em {
+    letter-spacing: inherit;
+    white-space: nowrap;
   }
   .hero-actions {
     margin-block: 23px 17px;

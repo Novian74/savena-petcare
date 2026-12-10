@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  ClipboardPlus, Eye, MessageSquare, PawPrint, Pencil,
+  ClipboardPlus, MessageSquare, PawPrint, Pencil,
   Plus, RefreshCw,
 } from "lucide-react";
 import { Alert } from "../../../shared/common";
 import { decimal, showDate } from "../dashboard/analytics";
 import { matches, SearchInput } from "../components/SearchInput";
+import { patientHistoryPath } from "../records/PatientHistory";
 import PatientStats from "./PatientStats";
 import { petAge, PetAvatar } from "./PatientProfile";
 import "./patients.css";
@@ -13,7 +15,7 @@ import "./patients.css";
 const pageSize = 5;
 const searchFields = ["id", "name", "owner", "phone", "species", "breed"];
 
-export default function Patients({ data, open, seeRecords, refresh }) {
+export default function Patients({ data, open, refresh }) {
   const [query, setQuery] = useState("");
   const [species, setSpecies] = useState("");
   const [status, setStatus] = useState("");
@@ -135,6 +137,7 @@ export default function Patients({ data, open, seeRecords, refresh }) {
               {visibleRows.map((pet) => {
                 const lastVisit = lastVisits.get(pet.id);
                 const visitCount = visitCounts.get(pet.id) || 0;
+                const historyPath = patientHistoryPath(pet.id);
                 return (
                   <tr key={pet.id}>
                     <td>
@@ -144,7 +147,7 @@ export default function Patients({ data, open, seeRecords, refresh }) {
                       <div className="patient-pet">
                         <PetAvatar species={pet.species} breed={pet.breed} />
                         <div>
-                          <strong className="patient-name">{pet.name}</strong>
+                          <Link to={historyPath} className="patient-name">{pet.name}</Link>
                           <small>{[pet.breed, petAge(pet.birth)].filter(Boolean).join(" · ") || "Ras dan umur belum diisi"}</small>
                           {(pet.sex || pet.color) && <small>{[pet.sex, pet.color].filter(Boolean).join(" · ")}</small>}
                         </div>
@@ -163,14 +166,10 @@ export default function Patients({ data, open, seeRecords, refresh }) {
                     </td>
                     <td>
                       <div className="patient-row-actions">
-                        <button className="icon-button" aria-label={`Lihat profil ${pet.name}`} title="Lihat profil"
-                          onClick={() => open({ kind: "patient-detail", patient: pet, visitCount, lastVisit })}>
-                          <Eye size={17} />
-                        </button>
-                        <button className="icon-button patient-record-action" aria-label={`Lihat rekam medis ${pet.name}`}
-                          title="Lihat rekam medis" onClick={() => seeRecords(pet.id)}>
+                        <Link className="icon-button patient-record-action" aria-label={`Lihat rekam medis ${pet.name}`}
+                          title="Lihat rekam medis" to={historyPath}>
                           <ClipboardPlus size={17} />
-                        </button>
+                        </Link>
                         <button className="icon-button" aria-label={`Ubah data ${pet.name}`} title="Ubah data"
                           onClick={() => open({ kind: "patient", patient: pet })}>
                           <Pencil size={16} />

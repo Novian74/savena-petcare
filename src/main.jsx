@@ -17,7 +17,10 @@ function App() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: "instant" });
-    document.title = pathname.startsWith("/dokter")
+    const sectionPath = pathname.replace(/\/$/, "").toLowerCase();
+    document.title = sectionPath === "/dokter/penitipan"
+      ? "Penitipan Hewan · SAVENA Petcare"
+      : sectionPath.startsWith("/dokter")
       ? "Portal Ambulator · SAVENA Petcare"
       : "SAVENA Petcare · Klinik Hewan Gedangan";
   }, [pathname, hash]);
@@ -27,6 +30,8 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/dokter" element={<Portal />} />
         <Route path="/dokter/pasien" element={<Portal />} />
+        <Route path="/dokter/pasien/:patientId/rekam-medis" element={<Portal />} />
+        <Route path="/dokter/penitipan" element={<Portal />} />
         <Route
           path="*"
           element={

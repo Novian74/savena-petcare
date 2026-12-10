@@ -1,0 +1,388 @@
+.boarding {
+  --boarding-fill: #f4f8fc;
+  --boarding-due: #87510c;
+  --boarding-teal: #007488;
+  display: grid;
+  gap: 17px;
+  container-type: inline-size;
+}
+.portal:has(.boarding) .top-clinic-status {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.boarding-heading,
+.boarding-panel-head,
+.boarding-label-row,
+.boarding-table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.boarding-heading {
+  margin: 2px 0 1px;
+}
+.boarding-heading h1 {
+  font-size: clamp(25px, 2.5vw, 36px);
+  font-weight: 820;
+  letter-spacing: -.045em;
+}
+.boarding-heading p {
+  margin-top: 4px;
+}
+.boarding .boarding-heading .btn,
+.boarding-checkin form > .btn {
+  min-height: 42px;
+  padding-inline: 14px;
+}
+.boarding .panel {
+  border-radius: 14px;
+  box-shadow: 0 3px 14px #153a6008;
+}
+.boarding-occupancy,
+.boarding-cages,
+.boarding-checkin,
+.boarding-stays {
+  padding: clamp(13px, 2cqw, 21px);
+}
+.boarding :is(h2, .boarding-warning) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+}
+.boarding h2 {
+  font-size: 17px;
+  letter-spacing: -.027em;
+}
+.boarding h2 svg {
+  color: var(--cyan-text);
+}
+.boarding-occupancy h2 small {
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 620;
+  letter-spacing: 0;
+}
+.boarding-warning {
+  color: var(--boarding-due);
+  font-size: 12px;
+  font-weight: 740;
+}
+.boarding-meter {
+  display: flex;
+  overflow: hidden;
+  height: 9px;
+  margin: 12px 0 9px;
+  border-radius: 8px;
+  background: #e1eaf7;
+}
+.boarding-meter span:first-child {
+  background: linear-gradient(90deg, var(--boarding-teal), #41bad5);
+}
+.boarding-meter span:last-child {
+  background: #f2ad40;
+}
+.boarding-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.boarding-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--slate);
+  font-size: 11px;
+  font-weight: 680;
+}
+.boarding-status i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.boarding-status.occupied { color: var(--boarding-teal); }
+.boarding-status.due { color: var(--boarding-due); }
+.boarding-status.available { color: var(--slate); }
+.boarding-status.available i {
+  border: 1px solid currentColor;
+  background: transparent;
+}
+.boarding-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(278px, 1fr);
+  grid-template-areas: "cages checkin" "stays checkin";
+  align-items: start;
+  gap: 17px;
+}
+.boarding-cages { grid-area: cages; }
+.boarding-checkin { grid-area: checkin; }
+.boarding-stays { grid-area: stays; }
+.boarding-cage-controls {
+  color: var(--slate);
+  font-size: 11px;
+  font-weight: 690;
+}
+.portal .boarding-cage-controls .btn {
+  padding-inline: 8px;
+  min-height: 34px;
+}
+.boarding-cage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 13px;
+}
+.boarding-cage {
+  display: flex;
+  min-width: 0;
+  min-height: 93px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--boarding-fill);
+  color: var(--navy);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.boarding-cage:hover:not(:disabled) {
+  border-color: #79b9cb;
+  box-shadow: 0 2px 8px #123a5520;
+}
+.boarding-cage.available {
+  background: #f5fbfc;
+  border-color: #c5e6ec;
+}
+.boarding-cage.due {
+  border-left: 3px solid #edac48;
+  background: #fffaf2;
+}
+.boarding-cage-title,
+.boarding-cage-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 5px;
+}
+.boarding-cage-title {
+  font-size: 11px;
+}
+.boarding-cage-title svg {
+  color: var(--cyan-text);
+}
+.boarding-cage.due .boarding-cage-title svg {
+  color: var(--boarding-due);
+}
+.boarding-cage-name {
+  font-size: 13px;
+  font-weight: 760;
+}
+.boarding-cage-bottom {
+  margin-top: auto;
+}
+.boarding-cage-bottom small {
+  color: var(--slate);
+  font-size: 10px;
+}
+.boarding-add-cage {
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #8cbccc;
+  background: #fff;
+  color: var(--cyan-text);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 740;
+}
+.boarding-table-controls {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.boarding-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.boarding-tabs button {
+  min-height: 39px;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 680;
+}
+.boarding-tabs button[aria-pressed="true"] {
+  border-color: var(--cyan-text);
+  color: var(--navy);
+  font-weight: 780;
+}
+.boarding-table-controls .search-box {
+  max-width: 100%;
+}
+.boarding-table-controls .search-box input {
+  width: 162px;
+}
+.boarding-stays table {
+  min-width: 490px;
+}
+.boarding-stays th {
+  background: var(--boarding-fill);
+}
+.boarding-stays td {
+  min-width: 0;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.boarding-stays td small {
+  white-space: normal;
+}
+.boarding-stays td .text-button {
+  color: var(--navy);
+}
+.boarding-stays td .btn {
+  min-height: 31px;
+  padding-inline: 8px;
+  font-size: 11px;
+}
+.boarding-table-footer {
+  margin-top: 11px;
+  color: var(--slate);
+  font-size: 11px;
+}
+.boarding-checkin h2 {
+  margin-bottom: 13px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.boarding-checkin .form-grid {
+  gap: 8px;
+}
+.boarding-checkin .field {
+  font-size: 12px;
+}
+.boarding-checkin .field :is(select, input) {
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.boarding-dates .field {
+  align-content: end;
+}
+.boarding-label-row small,
+.boarding-duration {
+  color: var(--cyan-text);
+  font-size: 11px;
+  font-weight: 690;
+}
+.boarding-duration {
+  margin-top: -6px;
+  text-align: end;
+}
+.boarding-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.boarding-choice legend {
+  margin-bottom: 5px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 730;
+}
+.boarding-choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+}
+.boarding-choice label,
+.boarding-consent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--slate);
+  font-size: 12px;
+}
+.boarding-choice input,
+.boarding-consent input {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--navy);
+}
+.boarding-food label {
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--deep);
+}
+.boarding-food label + label {
+  margin-top: 5px;
+}
+.boarding-food label:has(:checked) {
+  border-color: #77bdcc;
+}
+.boarding-food small,
+.boarding-estimate small {
+  display: block;
+  color: var(--slate);
+  font-size: 11px;
+}
+.boarding-estimate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--boarding-fill);
+  color: var(--slate);
+  font-size: 12px;
+}
+.boarding-estimate strong {
+  color: var(--navy);
+  font-size: clamp(17px, 2cqw, 24px);
+  white-space: nowrap;
+}
+.boarding-sanitation-log {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.boarding-sanitation-log li {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.boarding-sanitation-log small {
+  color: var(--slate);
+}
+@container (max-width: 735px) {
+  .boarding-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "cages" "checkin" "stays";
+  }
+}
+@container (max-width: 410px) {
+  .boarding-cage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .boarding-table-controls .search-box {
+    width: 100%;
+  }
+  .boarding-table-controls .search-box input {
+    width: 100%;
+  }
+}

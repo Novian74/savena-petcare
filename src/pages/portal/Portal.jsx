@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowLeft, BarChart3, ClipboardList, LogOut, Menu, PawPrint, ShieldCheck,
+  ArrowLeft, BarChart3, BedDouble, LogOut, Menu, PawPrint, ShieldCheck,
 } from "lucide-react";
 import { Alert, api, Brand, Dialog } from "../../shared/common";
+import Boarding from "./boarding/Boarding";
 import Login from "./components/Login";
 import { QueueForm, RecordDetail, RecordForm } from "./components/ClinicForms";
 import Dashboard from "./dashboard/Dashboard";
 import Patients from "./patients/Patients";
 import PatientForm from "./patients/PatientForm";
-import { PatientDetail } from "./patients/PatientProfile";
+import PatientHistory, { patientHistoryPath } from "./records/PatientHistory";
 import "./portal.css";
 
 const loginKey = "savena-doctor-session";
@@ -38,7 +39,10 @@ function DoctorAvatar({ user }) {
 function DoctorWorkspace({ session, endSession }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const isPatients = location.pathname.toLowerCase().replace(/\/$/, "") === "/dokter/pasien";
+  const { patientId } = useParams();
+  const sectionPath = location.pathname.toLowerCase().replace(/\/$/, "");
+  const isPatients = sectionPath === "/dokter/pasien";
+  const isBoarding = sectionPath === "/dokter/penitipan";
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -46,7 +50,6 @@ function DoctorWorkspace({ session, endSession }) {
   const [modal, setModal] = useState(null);
   const [calling, setCalling] = useState(false);
   const hasData = data !== null;
-  const logFilter = location.state?.patientId || "";
   const request = useCallback(
     async (url, options) => {
       try {
@@ -68,10 +71,10 @@ function DoctorWorkspace({ session, endSession }) {
   }, [refresh]);
 
   useEffect(() => {
-    if (hasData && !isPatients && location.hash === "#rekam-medis") {
+    if (hasData && sectionPath === "/dokter" && location.hash === "#rekam-medis") {
       document.getElementById("rekam-medis")?.scrollIntoView();
     }
-  }, [hasData, isPatients, location.key, location.hash]);
+  }, [hasData, sectionPath, location.key, location.hash]);
 
   async function save(url, body, message, method) {
     await request(url, { body, method });
@@ -105,10 +108,10 @@ function DoctorWorkspace({ session, endSession }) {
   }
   const close = () => setModal(null);
 
-  function seeRecords(id = "") {
+  function seeRecords(id) {
     setModal(null);
     setMenu(false);
-    navigate("/dokter#rekam-medis", { state: id ? { patientId: id } : null });
+    navigate(patientHistoryPath(id));
   }
 
   return (
@@ -137,9 +140,9 @@ function DoctorWorkspace({ session, endSession }) {
           <NavLink to="/dokter/pasien" onClick={() => setMenu(false)}>
             <PawPrint size={19} /> Data Pasien & Pemilik
           </NavLink>
-          <button disabled={!data} onClick={() => seeRecords()}>
-            <ClipboardList size={19} /> Rekam Medis (Ambulator)
-          </button>
+          <NavLink to="/dokter/penitipan" onClick={() => setMenu(false)}>
+            <BedDouble size={19} /> Penitipan Hewan
+          </NavLink>
         </nav>
         <div className="sidebar-profile">
           <DoctorAvatar user={session.user} />
@@ -173,58 +176,61 @@ function DoctorWorkspace({ session, endSession }) {
             <LogOut size={19} />
           </button>
         </header>
-        <main className="portal-main">
-          <Alert>{error}</Alert>
-          {notice && (
-            <div className="success-notice" role="status">
-              <ShieldCheck size={17} />
-              {notice}
-              <button className="text-button" onClick={() => setNotice("")}>
-                Tutup
+        {isBoarding ? (
+          <main className="portal-main">
+            <Alert>{error}</Alert>
+            <Boarding request={request} pets={data?.pets || []} />
+          </main>
+        ) : (
+          <main className="portal-main">
+            <Alert>{error}</Alert>
+            {notice && (
+              <div className="success-notice" role="status">
+                <ShieldCheck size={17} />
+                {notice}
+                <button className="text-button" onClick={() => setNotice("")}>
+                  Tutup
+                </button>
+              </div>
+            )}
+            {!data && !error && <p role="status">Memuat data klinik…</p>}
+            {!data && error && (
+              <button
+                className="btn secondary"
+                onClick={() => {
+                  setError("");
+                  refresh().catch((failure) => setError(failure.message));
+                }}
+              >
+                Coba lagi
               </button>
-            </div>
-          )}
-          {!data && !error && <p role="status">Memuat data klinik…</p>}
-          {!data && error && (
-            <button
-              className="btn secondary"
-              onClick={() => {
-                setError("");
-                refresh().catch((failure) => setError(failure.message));
-              }}
-            >
-              Coba lagi
-            </button>
-          )}
-          {data && (isPatients ? (
-            <Patients
-              data={data}
-              open={open}
-              seeRecords={seeRecords}
-              refresh={refresh}
-            />
-          ) : (
-            <Dashboard
-              data={data}
-              open={open}
-              call={call}
-              calling={calling}
-              logFilter={logFilter}
-              seeRecords={seeRecords}
-            />
-          ))}
-        </main>
+            )}
+            {data && (isPatients ? (
+              <Patients
+                data={data}
+                open={open}
+                refresh={refresh}
+              />
+            ) : patientId ? (
+              <PatientHistory
+                key={patientId}
+                pet={data.pets.find((pet) => pet.id === patientId)}
+                visits={data.records.filter((visit) => visit.petId === patientId)}
+                doctor={session.user}
+                onSave={(body) => save("/records", body, "Kunjungan tersimpan.")}
+              />
+            ) : (
+              <Dashboard
+                data={data}
+                open={open}
+                call={call}
+                calling={calling}
+                seeRecords={seeRecords}
+              />
+            ))}
+          </main>
+        )}
       </div>
-      {modal?.kind === "patient-detail" && (
-        <Dialog title="Profil pasien & pemilik" close={close} key="patient-detail">
-          <PatientDetail
-            pet={modal.patient}
-            visitCount={modal.visitCount}
-            lastVisit={modal.lastVisit}
-            seeRecords={seeRecords}
-          />
-        </Dialog>
-      )}
       {modal?.kind === "patient" && (
         <Dialog
           title={modal.patient ? "Ubah data pasien" : "Tambah Pemilik & Hewan"}

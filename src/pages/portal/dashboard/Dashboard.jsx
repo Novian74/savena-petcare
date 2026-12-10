@@ -190,7 +190,7 @@ function QueuePanel({ queue, open, call, busy, seeRecords }) {
   );
 }
 
-export default function Dashboard({ data, open, call, calling, logFilter, seeRecords }) {
+export default function Dashboard({ data, open, call, calling, seeRecords }) {
   const [month, setMonth] = useState(initialMonth);
   const [species, setSpecies] = useState("");
   const [search, setSearch] = useState("");
@@ -212,21 +212,18 @@ export default function Dashboard({ data, open, call, calling, logFilter, seeRec
   const followUp = records.filter(
     (record) => record.type === "Kontrol / Booster",
   ).length;
-  const average = (key) =>
-    records.length
-      ? decimal(
-          records.reduce((total, item) => total + item[key], 0) /
-            records.length,
-        )
-      : "—";
+  const average = (key) => {
+    const values = records.map((visit) => visit[key]).filter(Number.isFinite);
+    return values.length
+      ? decimal(values.reduce((total, value) => total + value, 0) / values.length)
+      : null;
+  };
+  const weight = average("weight");
+  const temperature = average("temperature");
   const [logExpanded, setLogExpanded] = useState(false);
-  const relatedPet = data.pets.find((pet) => pet.id === logFilter);
-  const allRecords = logExpanded || Boolean(logFilter);
-  const logRecords = allRecords ? data.records : records;
+  const logRecords = logExpanded ? data.records : records;
   const recordsMatching = logRecords.filter(
-    (visit) =>
-      (!logFilter || visit.petId === logFilter) &&
-      matches(visit, search, ["id", "pet", "owner", "diagnosis"]),
+    (visit) => matches(visit, search, ["id", "pet", "owner", "diagnosis"]),
   );
   const latestDay = countsBy(records, "date")[0];
   const stats = [
@@ -260,10 +257,10 @@ export default function Dashboard({ data, open, call, calling, logFilter, seeRec
     },
     {
       label: "Fisiologis Rata-rata",
-      value: records.length ? `${average("temperature")}°C` : "—",
+      value: temperature ? `${temperature}°C` : "—",
       desc: "Suhu pada kunjungan tercatat",
       icon: Activity,
-      suffix: records.length ? `/ ${average("weight")} kg` : "",
+      suffix: weight ? `/ ${weight} kg` : "",
       footer: "Rata-rata berat dan suhu demo",
     },
   ];
@@ -428,11 +425,7 @@ export default function Dashboard({ data, open, call, calling, logFilter, seeRec
       <section className="panel log-panel" id="rekam-medis">
         <div className="panel-heading">
           <div>
-            <h2>
-              {relatedPet
-                ? `Riwayat Rekam Medis · ${relatedPet.name}`
-                : "Log Rekam Medis (Ambulator Terakhir)"}
-            </h2>
+            <h2>Log Rekam Medis (Ambulator Terakhir)</h2>
             <p>Riwayat pemeriksaan, diagnosis, dan tindakan.</p>
           </div>
           <div className="actions">
@@ -446,7 +439,6 @@ export default function Dashboard({ data, open, call, calling, logFilter, seeRec
               onClick={() =>
                 open({
                   kind: "record",
-                  petId: logFilter,
                   date: month === initialMonth ? "2026-11-28" : `${month}-01`,
                 })
               }
@@ -457,7 +449,7 @@ export default function Dashboard({ data, open, call, calling, logFilter, seeRec
         </div>
         <RecordsTable
           rows={
-            allRecords || search ? recordsMatching : recordsMatching.slice(0, 3)
+            logExpanded || search ? recordsMatching : recordsMatching.slice(0, 3)
           }
           show={(record) => open({ kind: "detail", record })}
         />
@@ -465,16 +457,9 @@ export default function Dashboard({ data, open, call, calling, logFilter, seeRec
           <button
             type="button"
             className="text-button"
-            onClick={() => {
-              if (logFilter) seeRecords("");
-              else setLogExpanded(!logExpanded);
-            }}
+            onClick={() => setLogExpanded(!logExpanded)}
           >
-            {logFilter
-              ? "Tampilkan semua pasien"
-              : logExpanded
-                ? "Tampilkan tiga catatan terakhir"
-                : "Buka semua rekam medis"}{" "}
+            {logExpanded ? "Tampilkan tiga catatan terakhir" : "Buka semua rekam medis"}{" "}
             <ArrowRight size={15} />
           </button>
           <button className="btn soft" onClick={() => window.print()}>

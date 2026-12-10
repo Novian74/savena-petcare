@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import pg from 'pg'
 import { seedDemo, updateDemoOwnerPhones } from './seed.js'
+import { seedBoarding } from './boarding.js'
 
 export async function openDatabase() {
   const directory = resolve(process.env.SAVENA_DATA_DIR || '.demo/postgres')
@@ -44,17 +45,35 @@ export async function openDatabase() {
     await database.transaction(async (tx) => {
       if (process.env.DATABASE_URL) await tx.query('SELECT pg_advisory_xact_lock(624261)')
       const { rows: [state] } = await tx.query(`
-        SELECT to_regnamespace('savena') AS schema, to_regclass('savena.antrian_demo') AS queue
+        SELECT to_regnamespace('savena') AS schema, to_regclass('savena.antrian_demo') AS queue,
+          to_regclass('savena.sanitasi_kandang') AS sanitation,
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'savena' AND table_name = 'rekam_medis_ambulator'
+              AND column_name = 'diagnosa_catatan'
+          ) AS has_diagnosis_note
       `)
       if (state.queue) {
+        if (!state.has_diagnosis_note) {
+          await tx.exec(`
+            ALTER TABLE savena.rekam_medis_ambulator
+              ADD COLUMN IF NOT EXISTS diagnosa_catatan text,
+              ALTER COLUMN bb_kg DROP NOT NULL,
+              ALTER COLUMN suhu_c DROP NOT NULL
+          `)
+        }
         await updateDemoOwnerPhones(tx)
-        return
+      } else {
+        if (state.schema) throw new Error('Pilih database demo kosong. Skema savena sudah ada di database ini.')
+        const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')
+        await tx.exec(schema.replace(/^BEGIN;\s*/m, '').replace(/^COMMIT;\s*$/m, ''))
+        await tx.exec(await readFile(new URL('../db/queue.sql', import.meta.url), 'utf8'))
+        await seedDemo(tx)
       }
-      if (state.schema) throw new Error('Pilih database demo kosong. Skema savena sudah ada di database ini.')
-      const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')
-      await tx.exec(schema.replace(/^BEGIN;\s*/m, '').replace(/^COMMIT;\s*$/m, ''))
-      await tx.exec(await readFile(new URL('../db/queue.sql', import.meta.url), 'utf8'))
-      await seedDemo(tx)
+      if (!state.sanitation) {
+        await tx.exec(await readFile(new URL('../db/boarding.sql', import.meta.url), 'utf8'))
+        await seedBoarding(tx)
+      }
     })
   } catch (error) {
     await database.close()

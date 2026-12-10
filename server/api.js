@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs'
 import { Router } from 'express'
 import Joi from 'joi'
 import jwt from 'jsonwebtoken'
-import { clinic, hoursSummary, hoursToday } from '../clinic.js'
+import { clinic, doctorInitials, hoursSummary, hoursToday } from '../clinic.js'
+import { registerBoarding } from './boarding.js'
 
 const text = (length) => Joi.string().trim().max(length)
 const optional = (length) => text(length).allow('').default('')
@@ -21,11 +22,14 @@ const patientSchema = Joi.object({
 }).xor('ownerId', 'ownerName')
 const recordSchema = Joi.object({
   petId: id, date: date.required(), type: Joi.valid(...types).required(),
-  weight: Joi.number().greater(0).max(999).precision(2).required(),
-  temperature: Joi.number().min(35).max(42).precision(2).required(),
-  complaint: text(1000).required(), diagnosisId: id, treatment: text(1000).required(),
+  weight: Joi.number().greater(0).max(999).precision(2),
+  temperature: Joi.number().min(35).max(42).precision(2),
+  complaint: text(1000).required(), diagnosisId: text(90), diagnosisText: text(250),
+  treatment: text(1000).when('diagnosisId', {
+    is: Joi.exist(), then: Joi.required(), otherwise: Joi.allow(''),
+  }),
   medication: optional(1000), queueId: Joi.number().integer().positive(),
-})
+}).xor('diagnosisId', 'diagnosisText').with('diagnosisId', ['weight', 'temperature'])
 const queueTime = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
@@ -40,9 +44,11 @@ const recordsSQL = `
   SELECT k.id_kunjungan AS id, k.tanggal_kunjungan::text AS date, k.jenis_kunjungan AS type,
     k.id_hewan AS "petId", h.nama_hewan AS pet, h.spesies AS species, h.ras AS breed,
     p.nama_pemilik AS owner, p.no_hp AS phone, k.bb_kg::float AS weight, k.suhu_c::float AS temperature,
-    k.anamnesa AS complaint, k.id_diagnosa AS "diagnosisId", d.nama_baku AS diagnosis,
+    k.anamnesa AS complaint, k.id_diagnosa AS "diagnosisId",
+    COALESCE(k.diagnosa_catatan, d.nama_baku) AS diagnosis,
     d.kategori AS category, k.terapi_tindakan AS treatment, k.terapi_obat AS medication,
-    CASE k.paraf_dokter WHEN 'YN' THEN 'drh. Yuriska N.' ELSE k.paraf_dokter END AS doctor
+    CASE k.paraf_dokter WHEN 'YN' THEN 'drh. Yuriska N.' ELSE k.paraf_dokter END AS doctor,
+    k.paraf_dokter AS signature
   FROM savena.rekam_medis_ambulator k
   JOIN savena.hewan h ON h.id_hewan = k.id_hewan
   JOIN savena.pemilik p ON p.id_pemilik = h.id_pemilik
@@ -140,6 +146,8 @@ export function createApi(db) {
     next()
   })
 
+  registerBoarding(api, db, { date, validate, httpError })
+
   api.get('/clinic', async (_req, res) => {
     const [pets, owners, records, queue, diagnoses] = await Promise.all([
       db.query(`${petsSQL} ORDER BY h.nama_hewan`),
@@ -199,10 +207,12 @@ export function createApi(db) {
       await tx.query(`
         INSERT INTO savena.rekam_medis_ambulator
           (id_kunjungan, id_hewan, tanggal_kunjungan, jenis_kunjungan, bb_kg, suhu_c, anamnesa,
-           id_diagnosa, terapi_tindakan, terapi_obat, paraf_dokter)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'YN')
-      `, [recordId, item.petId, item.date, item.type, item.weight, item.temperature, item.complaint,
-        item.diagnosisId, item.treatment, item.medication || null])
+           id_diagnosa, diagnosa_catatan, terapi_tindakan, terapi_obat, paraf_dokter)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+      `, [recordId, item.petId, item.date, item.type, item.weight ?? null,
+        item.temperature ?? null, item.complaint, item.diagnosisId ?? null,
+        item.diagnosisText ?? null, item.treatment || null, item.medication || null,
+        doctorInitials(req.doctor.name)])
       if (item.queueId) {
         await tx.query("UPDATE savena.antrian_demo SET status = 'selesai', id_kunjungan = $1 WHERE id = $2",
           [recordId, item.queueId])

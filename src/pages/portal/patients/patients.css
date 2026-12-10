@@ -218,7 +218,7 @@
   width: 18%;
 }
 .patient-actions-column {
-  width: 126px;
+  width: 90px;
 }
 .patient-table thead th {
   padding: 13px 12px;
@@ -294,8 +294,13 @@
   background-position: right bottom;
 }
 .patient-name {
-  color: var(--deep);
+  color: var(--navy);
   font-size: 14px;
+  font-weight: 760;
+}
+.patient-name:hover {
+  color: var(--cyan-text);
+  text-decoration: underline;
 }
 .patient-row-actions {
   display: flex;

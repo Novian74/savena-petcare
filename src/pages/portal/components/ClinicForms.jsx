@@ -1,5 +1,5 @@
 import SaveForm from "./SaveForm";
-import { showDate, visitTypes } from "../dashboard/analytics";
+import { decimal, showDate, visitTypes } from "../dashboard/analytics";
 
 function PetSelect({ pets, preselected, locked = false }) {
   const selected = pets.find((pet) => pet.id === preselected);
@@ -40,6 +40,23 @@ export function QueueForm({ pets, onSave, close }) {
   );
 }
 
+export function VitalFields({ required = false }) {
+  return (
+    <>
+      <label className="field">
+        Berat badan (kg)
+        <input name="weight" type="number" min="0.01" max="999" step="0.01"
+          inputMode="decimal" required={required} />
+      </label>
+      <label className="field">
+        Suhu (°C)
+        <input name="temperature" type="number" min="35" max="42" step="0.01"
+          inputMode="decimal" required={required} />
+      </label>
+    </>
+  );
+}
+
 export function RecordForm({ pets, diagnoses, options, onSave, close }) {
   const queue = options.queue;
   return (
@@ -77,28 +94,7 @@ export function RecordForm({ pets, diagnoses, options, onSave, close }) {
             ))}
           </select>
         </label>
-        <label className="field">
-          Berat badan (kg)
-          <input
-            name="weight"
-            type="number"
-            min="0.01"
-            max="999"
-            step="0.01"
-            required
-          />
-        </label>
-        <label className="field">
-          Suhu (°C)
-          <input
-            name="temperature"
-            type="number"
-            min="35"
-            max="42"
-            step="0.01"
-            required
-          />
-        </label>
+        <VitalFields required />
       </div>
       <label className="field">
         Anamnesa & gejala
@@ -159,7 +155,9 @@ export function RecordDetail({ visit }) {
         <div>
           <dt>Berat / suhu</dt>
           <dd>
-            {visit.weight} kg / {visit.temperature} °C
+            {visit.weight == null ? "—" : `${decimal(visit.weight, 2)} kg`}
+            {" / "}
+            {visit.temperature == null ? "—" : `${decimal(visit.temperature, 2)} °C`}
           </dd>
         </div>
         <div>

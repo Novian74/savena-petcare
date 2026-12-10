@@ -1,0 +1,181 @@
+.patient-history {
+  display: grid;
+  gap: 15px;
+}
+.patient-history-header {
+  display: grid;
+  gap: 4px;
+}
+.patient-history-header > .text-button {
+  width: fit-content;
+  min-height: 39px;
+}
+.patient-history-header > div,
+.history-visits-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.patient-history-header h1 {
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 820;
+  letter-spacing: -0.045em;
+}
+.portal .patient-history-header .btn,
+.portal .clinic-form:has(.visit-measurements) .btn {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+.history-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.history-profile .patient-pet {
+  align-items: center;
+  gap: 12px;
+}
+.history-profile .pet-avatar {
+  width: 53px;
+}
+.history-patient-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 9px;
+}
+.history-patient-name h2 {
+  font-size: 22px;
+}
+.history-profile p,
+.history-owner dt,
+.history-owner dd + dd,
+.history-visits-heading span,
+.history-entries summary > span {
+  color: var(--slate);
+  font-size: 12px;
+}
+.history-owner {
+  border-left: 1px solid var(--line);
+  margin: 0;
+  padding-left: 15px;
+}
+.history-owner dd,
+.history-entries dd {
+  margin: 0;
+}
+.history-visits {
+  padding: 16px;
+}
+.history-visits-heading {
+  margin-bottom: 10px;
+}
+.history-visits-heading h2 {
+  font-size: 18px;
+}
+.history-entries {
+  display: grid;
+  gap: 8px;
+}
+.history-entries details {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.history-entries details[open],
+.history-entries summary:hover {
+  background: var(--faint);
+}
+.history-entries summary {
+  display: grid;
+  grid-template-columns: minmax(95px, 0.6fr) minmax(0, 1fr) minmax(0, 0.9fr) auto;
+  align-items: center;
+  min-height: 49px;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: var(--navy);
+  list-style: none;
+  cursor: pointer;
+}
+.history-entries summary::-webkit-details-marker {
+  display: none;
+}
+.history-entries details[open] summary svg {
+  transform: rotate(180deg);
+}
+.history-entries dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(48px, auto);
+  gap: 8px 15px;
+  margin: 0 12px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.history-entries dt {
+  font-weight: 750;
+}
+.history-entries dd {
+  color: var(--slate);
+  white-space: pre-wrap;
+}
+.visit-form-patient,
+.visit-form-signature {
+  color: var(--slate);
+  font-size: 12px;
+}
+.visit-form-signature {
+  align-self: center;
+  margin-right: auto;
+}
+.clinic-form .visit-measurements {
+  grid-template-columns: minmax(120px, 1.15fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.visit-measurements .field {
+  align-content: end;
+}
+.clinic-form:has(.visit-measurements) .dialog-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .history-entries summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 8px;
+  }
+  .history-entries summary > :not(svg) {
+    grid-column: 1;
+  }
+  .history-entries summary svg {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+  .history-entries dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 430px) {
+  .history-profile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .history-owner {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 8px 0 0;
+  }
+  .clinic-form .visit-measurements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .visit-measurements .field:first-child {
+    grid-column: 1 / -1;
+  }
+}

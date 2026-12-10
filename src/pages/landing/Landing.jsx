@@ -372,7 +372,7 @@ export default function Landing() {
           </nav>
           <div className="header-actions">
             <Link className="btn nav-portal" to="/dokter">
-              <ClipboardPlus size={16} /> Portal Ambulator
+              <ClipboardPlus size={16} /> Portal Dokter
             </Link>
             <button
               className="btn primary nav-book"
@@ -616,9 +616,6 @@ export default function Landing() {
                   permintaan obat diarahkan ke dokter hewan.
                 </p>
               </div>
-              <small className="capstone">
-                <i className="status-dot" /> Capstone Dicoding Asah 2026
-              </small>
             </div>
             <Receptionist book={setBooking} />
           </div>
@@ -655,16 +652,6 @@ export default function Landing() {
                 rel="noreferrer"
               >
                 <Navigation size={17} /> Buka Petunjuk Arah Google Maps
-              </a>
-            </div>
-            <div className="emergency">
-              <ShieldAlert size={20} />
-              <span>
-                <b>Telepon Savena Petcare</b>
-                <small>{clinic.phone}</small>
-              </span>
-              <a className="btn" href={clinic.phoneLink}>
-                Telepon
               </a>
             </div>
           </div>

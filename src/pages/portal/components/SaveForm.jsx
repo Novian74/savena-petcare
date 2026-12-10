@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Alert } from "../../../shared/common";
 
-function Submit({ busy, close, label = "Simpan" }) {
+function Submit({ busy, close, label = "Simpan", footer }) {
   return (
     <div className="dialog-actions">
-      <button className="btn secondary" type="button" onClick={close}>
+      {footer}
+      <button className="btn secondary" type="button" disabled={busy} onClick={close}>
         Batal
       </button>
       <button className="btn primary" disabled={busy} type="submit">
@@ -20,6 +21,7 @@ export default function SaveForm({
   transform = (data) => data,
   close,
   label,
+  footer,
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -41,7 +43,7 @@ export default function SaveForm({
     <form className="clinic-form" onSubmit={submit}>
       {children}
       <Alert>{error}</Alert>
-      <Submit busy={busy} close={close} label={label} />
+      <Submit busy={busy} close={close} label={label} footer={footer} />
     </form>
   );
 }

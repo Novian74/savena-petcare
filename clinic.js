@@ -20,6 +20,18 @@ export function hoursToday(date = new Date()) {
   return clinic.hours[clinicWeekday.format(date) === "Senin" ? 0 : 1].time;
 }
 
+export function doctorInitials(name) {
+  return name.replace(/^drh\.?\s+/i, "").trim().split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase()).join("");
+}
+
 export const hoursSummary = clinic.hours
   .map(({ days, time }) => `${days} pukul ${time}`)
   .join(", ");
+
+export const boardingRates = { room: 40000, clinicFood: 15000 };
+export const clinicDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
+
+export function boardingDays(start, end) {
+  return (Date.parse(end) - Date.parse(start)) / 86_400_000;
+}
