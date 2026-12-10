@@ -4,7 +4,7 @@ import {
   ClipboardPlus, MessageSquare, PawPrint, Pencil,
   Plus, RefreshCw,
 } from "lucide-react";
-import { Alert } from "../../../shared/common";
+import { Alert, WhatsAppLink } from "../../../shared/common";
 import { decimal, showDate } from "../dashboard/analytics";
 import { matches, SearchInput } from "../components/SearchInput";
 import { patientHistoryPath } from "../records/PatientHistory";
@@ -117,10 +117,10 @@ export default function Patients({ data, open, refresh }) {
           <table className="patient-table">
             <colgroup>
               <col className="patient-id-column" />
-              <col />
+              <col className="patient-profile-column" />
               <col className="patient-species-column" />
-              <col className="patient-owner-column" />
-              <col className="patient-visit-column" />
+              <col />
+              <col />
               <col className="patient-actions-column" />
             </colgroup>
             <thead>
@@ -156,7 +156,12 @@ export default function Patients({ data, open, refresh }) {
                     <td className="patient-species">{pet.species}</td>
                     <td>
                       <strong>{pet.owner}</strong>
-                      {pet.phone && <small className="patient-meta patient-contact"><MessageSquare size={13} /> {pet.phone}</small>}
+                      {pet.phone && (
+                        <small className="patient-meta patient-contact">
+                          <MessageSquare size={13} aria-hidden="true" />
+                          <WhatsAppLink phone={pet.phone} />
+                        </small>
+                      )}
                       {pet.address && <small>{pet.address}</small>}
                     </td>
                     <td>

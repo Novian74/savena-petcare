@@ -21,7 +21,7 @@ function App() {
     document.title = sectionPath === "/dokter/penitipan"
       ? "Penitipan Hewan · SAVENA Petcare"
       : sectionPath.startsWith("/dokter")
-      ? "Portal Ambulator · SAVENA Petcare"
+      ? "Portal Dokter · SAVENA Petcare"
       : "SAVENA Petcare · Klinik Hewan Gedangan";
   }, [pathname, hash]);
   return (

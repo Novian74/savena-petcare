@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowLeft, BarChart3, BedDouble, LogOut, Menu, PawPrint, ShieldCheck,
+  ArrowLeft, BarChart3, BedDouble, Menu, PawPrint, ShieldCheck,
 } from "lucide-react";
 import { Alert, api, Brand, Dialog } from "../../shared/common";
 import Boarding from "./boarding/Boarding";
@@ -166,15 +166,6 @@ function DoctorWorkspace({ session, endSession }) {
             <i /> 09.00–21.00 WIB
           </div>
           <DoctorAvatar user={session.user} />
-          <button
-            className="icon-button logout-button"
-            type="button"
-            onClick={endSession}
-            aria-label="Keluar dari portal"
-            title="Keluar dari portal"
-          >
-            <LogOut size={19} />
-          </button>
         </header>
         {isBoarding ? (
           <main className="portal-main">

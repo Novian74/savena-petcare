@@ -25,8 +25,8 @@ export default function Login({ authenticate }) {
       <div className="login-nav wrap">
         <Brand portal />
       </div>
-      <Dialog title="Portal Ambulator">
-        <p>Masuk dengan akun demo untuk membuka dashboard dokter.</p>
+      <Dialog title="Portal Dokter">
+        <p>Masuk untuk membuka dashboard dokter.</p>
         <form onSubmit={login}>
           <label className="field">
             Email dokter
@@ -57,16 +57,6 @@ export default function Login({ authenticate }) {
           <Link className="btn secondary" to="/">
             <ArrowLeft size={17} /> Beranda Publik
           </Link>
-          <button
-            className="btn soft"
-            type="button"
-            onClick={() => {
-              setEmail("dokter@savena.test");
-              setPassword("savena-demo-2026");
-            }}
-          >
-            Isi akun demo
-          </button>
         </div>
       </Dialog>
     </main>

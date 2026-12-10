@@ -208,20 +208,17 @@
 .patient-id-column {
   width: 112px;
 }
+.patient-profile-column {
+  width: 25%;
+}
 .patient-species-column {
-  width: 10%;
-}
-.patient-owner-column {
-  width: 20%;
-}
-.patient-visit-column {
-  width: 18%;
+  width: 11%;
 }
 .patient-actions-column {
-  width: 90px;
+  width: 128px;
 }
 .patient-table thead th {
-  padding: 13px 12px;
+  padding: 13px 14px;
   border-bottom: 1px solid var(--line);
   background: var(--directory-header);
   color: var(--slate);
@@ -230,13 +227,13 @@
   text-align: center;
 }
 .patient-table td {
-  height: 85px;
-  padding: 10px 12px;
-  vertical-align: top;
+  height: 76px;
+  padding: 12px 14px;
+  vertical-align: middle;
   overflow-wrap: anywhere;
 }
-.patient-table td:last-child {
-  padding-inline: 8px;
+.patient-table :is(th, td):last-child {
+  padding-inline: 16px;
 }
 .patient-table td small {
   white-space: normal;
@@ -305,11 +302,11 @@
 .patient-row-actions {
   display: flex;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
 }
 .patient-table .patient-row-actions .icon-button {
-  width: 33px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   background: var(--directory-surface);
   color: var(--slate);

@@ -51,6 +51,6 @@ Jika PowerShell memblokir skrip `npm`, gunakan `npm.cmd ci` dan `npm.cmd run dev
 - [Portal dokter](http://127.0.0.1:5173/dokter)
 - [Data Pasien & Pemilik](http://127.0.0.1:5173/dokter/pasien), setelah masuk ke portal
 
-Gunakan opsi pengisian akun bawaan di halaman masuk untuk akses lokal. Aplikasi mengisi basis data lokal dengan data pasien dan kunjungan fiktif saat pertama dijalankan.
+Gunakan [akun awal](server/seed.js) untuk masuk ke portal lokal. Aplikasi mengisi basis data lokal dengan data pasien dan kunjungan fiktif saat pertama dijalankan.
 
 Lihat [contoh konfigurasi](.env.example) untuk menghubungkan server PostgreSQL atau mengatur nomor WhatsApp klinik. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.

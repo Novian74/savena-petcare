@@ -3,7 +3,7 @@ import {
   Activity, ArrowRight, BellRing, CalendarDays, CircleHelp, ClipboardPlus,
   Download, Eye, FileText, PawPrint, Plus, Printer, RotateCcw, Stethoscope, TrendingUp,
 } from "lucide-react";
-import { IconTile } from "../../../shared/common";
+import { IconTile, WhatsAppLink } from "../../../shared/common";
 import { matches, SearchInput } from "../components/SearchInput";
 import {
   countsBy, decimal, exportRecords, palette, ServiceChart, showDate, showMonth, VisitChart,
@@ -46,7 +46,7 @@ function RecordsTable({ rows, show }) {
               </td>
               <td>
                 {visit.owner}
-                <small>{visit.phone}</small>
+                {visit.phone && <small><WhatsAppLink phone={visit.phone} /></small>}
               </td>
               <td className="table-snippet">{visit.complaint}</td>
               <td>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { HeartPulse, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { whatsappLink } from "./whatsapp";
 
 export async function api(
   path,
@@ -89,6 +90,15 @@ export function Alert({ children }) {
       </p>
     )
   );
+}
+
+export function WhatsAppLink({ phone }) {
+  const href = whatsappLink(phone);
+  return href ? (
+    <a className="whatsapp-link" href={href} target="_blank" rel="noreferrer" title="Buka di WhatsApp">
+      {phone}
+    </a>
+  ) : phone;
 }
 
 export function IconTile({ icon: Icon, tone = "cyan" }) {

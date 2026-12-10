@@ -25,7 +25,8 @@ import {
   Stethoscope,
   X,
 } from "lucide-react";
-import { Alert, api, Brand, Dialog, IconTile } from "../../shared/common";
+import { Alert, api, Brand, Dialog, IconTile, WhatsAppLink } from "../../shared/common";
+import { whatsappLink } from "../../shared/whatsapp";
 import { clinic, hoursToday } from "../../../clinic.js";
 import "./landing.css";
 
@@ -37,11 +38,8 @@ const sections = [
   ["resepsionis", "Resepsionis Virtual"],
   ["lokasi", "Lokasi"],
 ];
-const whatsApp = (import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(
-  /\D/g,
-  "",
-);
-const contactLabel = whatsApp ? "Booking WhatsApp" : "Hubungi Klinik";
+const bookingLink = whatsappLink(import.meta.env.VITE_WHATSAPP_NUMBER) || whatsappLink(clinic.phone);
+const contactLabel = "Booking WhatsApp";
 const quickQuestions = [
   [PawPrint, "Tarif Grooming"],
   [Clock3, "Jam Buka"],
@@ -192,7 +190,7 @@ function Receptionist({ book }) {
                   <ShieldAlert size={15} /> Hubungi dokter hewan
                 </strong>
               )}
-              <span>{text}</span>
+              <span>{from === "assistant" ? <ReceptionMessage text={text} /> : text}</span>
               {(kind === "doctor" || kind === "contact") && (
                 <button
                   type="button"
@@ -259,6 +257,19 @@ function Receptionist({ book }) {
   );
 }
 
+function ReceptionMessage({ text }) {
+  const start = text.indexOf(clinic.phone);
+  if (start < 0) return text;
+
+  return (
+    <>
+      {text.slice(0, start)}
+      <WhatsAppLink phone={clinic.phone} />
+      {text.slice(start + clinic.phone.length)}
+    </>
+  );
+}
+
 function Booking({ reason, close }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -272,22 +283,6 @@ function Booking({ reason, close }) {
     } catch {
       setError("Pilih dan salin pesan dari kotak teks.");
     }
-  }
-
-  if (!whatsApp) {
-    return (
-      <Dialog title={reason} close={close}>
-        <p>
-          Telepon Savena Petcare untuk menanyakan jadwal, layanan, atau
-          ketersediaan tempat penitipan.
-        </p>
-        <div className="dialog-actions">
-          <a className="btn primary" href={clinic.phoneLink}>
-            <Phone size={17} /> {clinic.phone}
-          </a>
-        </div>
-      </Dialog>
-    );
   }
 
   return (
@@ -317,7 +312,7 @@ function Booking({ reason, close }) {
         {message.trim() && (
           <a
             className="btn primary"
-            href={`https://wa.me/${whatsApp}?text=${encodeURIComponent(message.trim())}`}
+            href={`${bookingLink}?text=${encodeURIComponent(message.trim())}`}
             target="_blank"
             rel="noreferrer"
           >
@@ -590,7 +585,7 @@ export default function Landing() {
                 onClick={() => setBooking("Hubungi Dokter")}
               >
                 <Phone size={17} />{" "}
-                {whatsApp ? "Hubungi via WhatsApp" : "Hubungi Klinik"}
+                Hubungi via WhatsApp
               </button>
             </div>
           </div>
@@ -698,7 +693,7 @@ export default function Landing() {
                   {days} · <b>{time}</b>
                 </span>
               ))}
-              <a href={clinic.phoneLink}>{clinic.phone}</a>
+              <WhatsAppLink phone={clinic.phone} />
             </div>
           </div>
         </div>

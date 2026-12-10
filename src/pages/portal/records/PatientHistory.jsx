@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronDown, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Dialog } from "../../../shared/common";
+import { Dialog, WhatsAppLink } from "../../../shared/common";
 import { decimal, showDate } from "../dashboard/analytics";
 import { petAge, PetAvatar } from "../patients/PatientProfile";
 import VisitForm from "./VisitForm";
@@ -62,7 +62,10 @@ export default function PatientHistory({ pet, visits, doctor, onSave }) {
             </div>
             <dl className="history-owner">
               <dt>Pemilik</dt>
-              <dd><strong>{pet.owner}</strong>{pet.phone && ` · ${pet.phone}`}</dd>
+              <dd>
+                <strong>{pet.owner}</strong>
+                {pet.phone && <> · <WhatsAppLink phone={pet.phone} /></>}
+              </dd>
               {pet.address && <dd>{pet.address}</dd>}
             </dl>
           </section>
