@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { clinicDate } from "../../../../clinic.js";
 import {
   Activity, ArrowRight, BellRing, CalendarDays, CircleHelp, ClipboardPlus,
   Download, Eye, FileText, PawPrint, Plus, Printer, RotateCcw, Stethoscope, TrendingUp,
@@ -9,7 +10,6 @@ import {
   countsBy, decimal, exportRecords, palette, ServiceChart, showDate, showMonth, VisitChart,
 } from "./analytics";
 
-const initialMonth = "2026-11";
 const labels = {
   menunggu: "Menunggu antrean",
   diperiksa: "Sedang diperiksa",
@@ -88,7 +88,7 @@ function QueuePanel({ queue, open, call, busy, seeRecords }) {
           <h2>
             Antrean Pasien{" "}
             <span className="mini-badge">
-              <i /> Shift demo
+              <i /> Shift klinik
             </span>
           </h2>
           <p>Ruang periksa utama</p>
@@ -191,17 +191,12 @@ function QueuePanel({ queue, open, call, busy, seeRecords }) {
 }
 
 export default function Dashboard({ data, open, call, calling, seeRecords }) {
-  const [month, setMonth] = useState(initialMonth);
+  const [selectedMonth, setMonth] = useState("");
   const [species, setSpecies] = useState("");
   const [search, setSearch] = useState("");
-  const months = [
-    ...new Set([
-      initialMonth,
-      ...data.records.map((record) => record.date.slice(0, 7)),
-    ]),
-  ]
-    .sort()
-    .reverse();
+  const months = [...new Set(data.records.map((record) => record.date.slice(0, 7)))].sort().reverse();
+  if (!months.length) months.push(clinicDate.format(new Date()).slice(0, 7));
+  const month = months.includes(selectedMonth) ? selectedMonth : months[0];
   const pets = data.pets.filter((pet) => !species || pet.species === species);
   const records = data.records.filter(
     (visit) =>
@@ -230,7 +225,7 @@ export default function Dashboard({ data, open, call, calling, seeRecords }) {
     {
       label: "Total Pasien Terdaftar",
       value: decimal(pets.length),
-      desc: "Pasien unik dalam basis data demo",
+      desc: "Pasien terdaftar di klinik",
       icon: ClipboardPlus,
       footer:
         firstSpecies
@@ -238,7 +233,7 @@ export default function Dashboard({ data, open, call, calling, seeRecords }) {
           .join("  ·  ") || "Belum ada pasien",
     },
     {
-      label: "Kunjungan Bulan Ini",
+      label: "Kunjungan Bulanan",
       value: decimal(records.length),
       desc: "Pemeriksaan dan layanan tercatat",
       icon: Stethoscope,
@@ -261,7 +256,7 @@ export default function Dashboard({ data, open, call, calling, seeRecords }) {
       desc: "Suhu pada kunjungan tercatat",
       icon: Activity,
       suffix: weight ? `/ ${weight} kg` : "",
-      footer: "Rata-rata berat dan suhu demo",
+      footer: "Rata-rata berat badan dan suhu",
     },
   ];
   return (
@@ -436,12 +431,7 @@ export default function Dashboard({ data, open, call, calling, seeRecords }) {
             />
             <button
               className="btn primary"
-              onClick={() =>
-                open({
-                  kind: "record",
-                  date: month === initialMonth ? "2026-11-28" : `${month}-01`,
-                })
-              }
+              onClick={() => open({ kind: "record" })}
             >
               <Plus size={16} /> Entri Rekam Medis Baru
             </button>

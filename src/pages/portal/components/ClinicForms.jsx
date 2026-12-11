@@ -1,4 +1,5 @@
 import SaveForm from "./SaveForm";
+import { clinicDate } from "../../../../clinic.js";
 import { decimal, showDate, visitTypes } from "../dashboard/analytics";
 
 function PetSelect({ pets, preselected, locked = false }) {
@@ -40,18 +41,18 @@ export function QueueForm({ pets, onSave, close }) {
   );
 }
 
-export function VitalFields({ required = false }) {
+export function VitalFields({ required = false, visit }) {
   return (
     <>
       <label className="field">
         Berat badan (kg)
         <input name="weight" type="number" min="0.01" max="999" step="0.01"
-          inputMode="decimal" required={required} />
+          inputMode="decimal" required={required} defaultValue={visit?.weight ?? ""} />
       </label>
       <label className="field">
         Suhu (°C)
         <input name="temperature" type="number" min="35" max="42" step="0.01"
-          inputMode="decimal" required={required} />
+          inputMode="decimal" required={required} defaultValue={visit?.temperature ?? ""} />
       </label>
     </>
   );
@@ -59,22 +60,24 @@ export function VitalFields({ required = false }) {
 
 export function RecordForm({ pets, diagnoses, options, onSave, close }) {
   const queue = options.queue;
+  const visit = options.record;
+  const freeTextDiagnosis = visit && !visit.diagnosisId;
   return (
     <SaveForm
       close={close}
       onSave={onSave}
       label="Simpan rekam medis"
-      transform={(data) => ({
-        ...data,
-        weight: Number(data.weight),
-        temperature: Number(data.temperature),
+      transform={({ weight, temperature, ...fields }) => ({
+        ...fields,
+        ...(weight && { weight: Number(weight) }),
+        ...(temperature && { temperature: Number(temperature) }),
         ...(queue && { queueId: queue.id }),
       })}
     >
       <PetSelect
         pets={pets}
-        preselected={queue?.petId || options.petId}
-        locked={Boolean(queue)}
+        preselected={visit?.petId || queue?.petId || options.petId}
+        locked={Boolean(queue || visit)}
       />
       <div className="form-grid">
         <label className="field">
@@ -83,24 +86,24 @@ export function RecordForm({ pets, diagnoses, options, onSave, close }) {
             type="date"
             name="date"
             required
-            defaultValue={options.date || "2026-11-28"}
+            defaultValue={visit?.date || options.date || clinicDate.format(new Date())}
           />
         </label>
         <label className="field">
           Jenis kunjungan
-          <select name="type">
+          <select name="type" defaultValue={visit?.type || visitTypes[0]}>
             {visitTypes.map((type) => (
               <option key={type}>{type}</option>
             ))}
           </select>
         </label>
-        <VitalFields required />
+        <VitalFields required={!freeTextDiagnosis} visit={visit} />
       </div>
       <label className="field">
         Anamnesa & gejala
         <textarea
           name="complaint"
-          defaultValue={queue?.complaint || ""}
+          defaultValue={visit?.complaint || queue?.complaint || ""}
           rows="2"
           maxLength={1000}
           required
@@ -108,30 +111,32 @@ export function RecordForm({ pets, diagnoses, options, onSave, close }) {
       </label>
       <label className="field">
         Diagnosis
-        <select name="diagnosisId" defaultValue="" required>
-          <option value="" disabled>
-            Pilih diagnosis demo
-          </option>
-          {diagnoses.map((diagnosis) => (
-            <option key={diagnosis.id} value={diagnosis.id}>
-              {diagnosis.name}
-            </option>
-          ))}
-        </select>
+        {freeTextDiagnosis ? (
+          <input name="diagnosisText" defaultValue={visit.diagnosisText || ""} required maxLength={250} />
+        ) : (
+          <select name="diagnosisId" defaultValue={visit?.diagnosisId || ""} required>
+            <option value="" disabled>Pilih diagnosis</option>
+            {diagnoses.map((diagnosis) => (
+              <option key={diagnosis.id} value={diagnosis.id}>
+                {diagnosis.name}
+              </option>
+            ))}
+          </select>
+        )}
       </label>
       <label className="field">
         Terapi atau tindakan
-        <textarea name="treatment" rows="2" maxLength={1000} required />
+        <textarea name="treatment" rows="2" maxLength={1000} required={!freeTextDiagnosis} defaultValue={visit?.treatment || ""} />
       </label>
       <label className="field">
         Catatan obat jika ada
-        <input name="medication" maxLength={1000} />
+        <input name="medication" maxLength={1000} defaultValue={visit?.medication || ""} />
       </label>
     </SaveForm>
   );
 }
 
-export function RecordDetail({ visit }) {
+export function RecordDetail({ visit, onEdit, onRemove }) {
   return (
     <div className="record-detail">
       <p className="muted">
@@ -178,6 +183,8 @@ export function RecordDetail({ visit }) {
         </div>
       </dl>
       <div className="dialog-actions">
+        {onRemove && <button className="btn secondary" type="button" onClick={onRemove}>Hapus kunjungan</button>}
+        <button className="btn secondary" type="button" onClick={onEdit}>Ubah kunjungan</button>
         <button
           className="btn primary"
           type="button"

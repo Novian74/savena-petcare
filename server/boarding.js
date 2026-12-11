@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import Joi from 'joi'
 import { boardingDays, boardingRates, clinicDate } from '../clinic.js'
 
-const room = 'Penitipan'
+const room = 'Ruang Titip Sehat'
 const cageCode = (number) => `K-${String(number).padStart(2, '0')}`
 const today = () => clinicDate.format(new Date())
 const key = Joi.string().trim().max(90).required()
@@ -52,6 +52,19 @@ export async function seedBoarding(tx) {
   `)
 }
 
+async function readRates(db) {
+  const { rows } = await db.query(`
+    SELECT kunci, nilai::int FROM savena.konfigurasi_klinik
+    WHERE kunci IN ('tarif_titip_harian', 'biaya_pakan_klinik_harian')
+      AND nilai ~ '^[0-9]{1,9}$'
+  `)
+  const rates = Object.fromEntries(rows.map(({ kunci, nilai }) => [kunci, nilai]))
+  return {
+    room: rates.tarif_titip_harian ?? boardingRates.room,
+    clinicFood: rates.biaya_pakan_klinik_harian ?? boardingRates.clinicFood,
+  }
+}
+
 export function registerBoarding(api, db, { date, validate, httpError }) {
   const checkIn = Joi.object({
     petId: key, cageId: key, start: date.required(), plannedEnd: date.required(),
@@ -60,30 +73,33 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
   })
 
   api.get('/boarding', async (_req, res) => {
-    const [cages, stays, sanitation] = await Promise.all([
+    const [cages, stays, sanitation, rates] = await Promise.all([
       db.query(`
         SELECT nomor_kandang AS id FROM savena.ref_kandang
-        WHERE ruangan = $1 AND aktif ORDER BY length(nomor_kandang), nomor_kandang
+        WHERE ruangan IN ($1, 'Penitipan') AND aktif ORDER BY length(nomor_kandang), nomor_kandang
       `, [room]),
       db.query(`
         SELECT t.id_penitipan AS id, t.id_hewan AS "petId", h.nama_hewan AS pet,
           h.spesies AS species, p.nama_pemilik AS owner, t.nomor_kandang AS "cageId",
           t.tanggal_masuk::text AS start, t.tgl_keluar_rencana::text AS "plannedEnd",
           t.tgl_keluar_aktual::text AS "actualEnd", t.durasi_hari AS days,
-          t.status_vaksin AS vaccine, t.status_cacing AS deworming, t.opsi_pakan AS food,
+          t.status_vaksin AS vaccine, t.status_cacing AS deworming,
+          CASE lower(t.opsi_pakan) WHEN 'klinik' THEN 'klinik' WHEN 'bawa sendiri' THEN 'sendiri'
+            ELSE t.opsi_pakan END AS food,
           t.biaya_pakan_harian::float AS "foodRate"
         FROM savena.persetujuan_penitipan t JOIN savena.ref_kandang k USING (nomor_kandang)
         JOIN savena.hewan h USING (id_hewan) JOIN savena.pemilik p USING (id_pemilik)
-        WHERE k.ruangan = $1
+        WHERE k.ruangan IN ($1, 'Penitipan')
         ORDER BY t.tgl_keluar_aktual DESC NULLS FIRST, t.tgl_keluar_rencana, t.id_penitipan
       `, [room]),
       db.query(`
         SELECT s.id::text, s.nomor_kandang AS "cageId", s.waktu AS time, s.petugas AS doctor, s.catatan AS note
         FROM savena.sanitasi_kandang s JOIN savena.ref_kandang k USING (nomor_kandang)
-        WHERE k.ruangan = $1 ORDER BY s.waktu DESC, s.id DESC
+        WHERE k.ruangan IN ($1, 'Penitipan') ORDER BY s.waktu DESC, s.id DESC
       `, [room]),
+      readRates(db),
     ])
-    res.json({ cages: cages.rows, stays: stays.rows, sanitation: sanitation.rows, today: today() })
+    res.json({ cages: cages.rows, stays: stays.rows, sanitation: sanitation.rows, today: today(), rates })
   })
 
   api.post('/boarding/stays', validate(checkIn), async (req, res) => {
@@ -93,7 +109,7 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
     await db.transaction(async (tx) => {
       await tx.exec('LOCK TABLE savena.ref_kandang IN SHARE ROW EXCLUSIVE MODE')
       const { rows: [cage] } = await tx.query(`
-        SELECT 1 FROM savena.ref_kandang WHERE nomor_kandang = $1 AND ruangan = $2 AND aktif
+        SELECT 1 FROM savena.ref_kandang WHERE nomor_kandang = $1 AND ruangan IN ($2, 'Penitipan') AND aktif
       `, [cageId, room])
       if (!cage) throw httpError(409, 'Kandang tidak tersedia.')
       const { rows: [occupied] } = await tx.query(`
@@ -104,13 +120,14 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
       if (occupied) {
         throw httpError(409, occupied.nomor_kandang === cageId ? 'Kandang ini sudah terisi.' : 'Hewan ini masih dalam penitipan.')
       }
+      const foodRate = food === 'klinik' ? (await readRates(tx)).clinicFood : 0
       await tx.query(`
         INSERT INTO savena.persetujuan_penitipan
           (id_penitipan, id_hewan, nomor_kandang, tanggal_masuk, tgl_keluar_rencana,
            durasi_hari, status_vaksin, status_cacing, opsi_pakan, biaya_pakan_harian, status_pengambilan)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'Menginap')
       `, [stayId, petId, cageId, start, plannedEnd, boardingDays(start, plannedEnd),
-        vaccine, deworming, food, food === 'klinik' ? boardingRates.clinicFood : 0])
+        vaccine, deworming, food, foodRate])
     })
     res.status(201).json({ id: stayId })
   })
@@ -120,7 +137,7 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
       UPDATE savena.persetujuan_penitipan t
       SET tgl_keluar_aktual = $1, durasi_aktual = $1::date - t.tanggal_masuk, status_pengambilan = 'Selesai'
       FROM savena.ref_kandang k
-      WHERE t.nomor_kandang = k.nomor_kandang AND k.ruangan = $2 AND t.id_penitipan = $3
+      WHERE t.nomor_kandang = k.nomor_kandang AND k.ruangan IN ($2, 'Penitipan') AND t.id_penitipan = $3
         AND t.tgl_keluar_aktual IS NULL AND t.tanggal_masuk <= $1
       RETURNING t.id_penitipan AS id
     `, [today(), room, req.params.id])
@@ -139,7 +156,7 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
           ) AS occupied
         FROM savena.ref_kandang k ORDER BY length(nomor_kandang), nomor_kandang
       `)
-      const boarding = rows.filter((cage) => cage.ruangan === room)
+      const boarding = rows.filter((cage) => cage.ruangan === room || cage.ruangan === 'Penitipan')
       if (req.input.action === 'remove') {
         const enabled = boarding.filter((cage) => cage.aktif)
         const last = enabled.at(-1)
@@ -152,8 +169,11 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
         await tx.query('UPDATE savena.ref_kandang SET aktif = true WHERE nomor_kandang = $1', [inactive.id])
         return inactive.id
       }
-      const numbers = rows.map(({ id }) => /^K-\d+$/.test(id) ? Number(id.slice(2)) : 0)
-      const next = cageCode(Math.max(0, ...numbers) + 1)
+      const prefix = boarding[0]?.id.startsWith('K-') ? 'K-' : 'TS-'
+      const numbers = rows
+        .filter(({ id }) => id.startsWith(prefix) && /^\d+$/.test(id.slice(prefix.length)))
+        .map(({ id }) => Number(id.slice(prefix.length)))
+      const next = prefix + String(Math.max(0, ...numbers) + 1).padStart(2, '0')
       await tx.query('INSERT INTO savena.ref_kandang (nomor_kandang, ruangan) VALUES ($1,$2)', [next, room])
       return next
     })
@@ -166,7 +186,7 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
     const { rows: [entry] } = await db.query(`
       INSERT INTO savena.sanitasi_kandang (nomor_kandang, petugas, catatan)
       SELECT nomor_kandang, $2, $3 FROM savena.ref_kandang
-      WHERE nomor_kandang = $1 AND ruangan = $4 AND aktif RETURNING id::text
+      WHERE nomor_kandang = $1 AND ruangan IN ($4, 'Penitipan') AND aktif RETURNING id::text
     `, [req.input.cageId, req.doctor.name, req.input.note || null, room])
     if (!entry) throw httpError(404, 'Kandang tidak ditemukan.')
     res.status(201).json(entry)

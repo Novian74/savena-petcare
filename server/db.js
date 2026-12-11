@@ -9,7 +9,12 @@ export async function openDatabase() {
   const directory = resolve(process.env.SAVENA_DATA_DIR || '.demo/postgres')
   let database
   if (process.env.DATABASE_URL) {
-    const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
+    const pool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      connectionTimeoutMillis: 15000,
+      enableChannelBinding: true,
+    })
+    pool.on('error', (error) => console.error('Koneksi PostgreSQL terputus:', error.code || error.message))
     database = {
       query: (sql, values) => pool.query(sql, values),
       async transaction(work) {
@@ -42,8 +47,21 @@ export async function openDatabase() {
   }
 
   try {
+    if (process.env.DATABASE_URL) {
+      const { rows: [state] } = await database.query(`
+        SELECT count(*)::int AS tables FROM information_schema.tables
+        WHERE table_schema = 'savena' AND table_name IN (
+          'pemilik', 'hewan', 'akun_dokter', 'ref_diagnosa', 'rekam_medis_ambulator',
+          'antrian_demo', 'ref_kandang', 'persetujuan_penitipan', 'sanitasi_kandang',
+          'konfigurasi_klinik'
+        )
+      `)
+      if (state.tables !== 10) throw new Error('Skema Savena di PostgreSQL belum lengkap.')
+      return database
+    }
+
+    const seedFixtures = process.env.SAVENA_SEED_FIXTURES === '1'
     await database.transaction(async (tx) => {
-      if (process.env.DATABASE_URL) await tx.query('SELECT pg_advisory_xact_lock(624261)')
       const { rows: [state] } = await tx.query(`
         SELECT to_regnamespace('savena') AS schema, to_regclass('savena.antrian_demo') AS queue,
           to_regclass('savena.sanitasi_kandang') AS sanitation,
@@ -62,17 +80,18 @@ export async function openDatabase() {
               ALTER COLUMN suhu_c DROP NOT NULL
           `)
         }
-        await updateDemoOwnerPhones(tx)
+        if (seedFixtures) await updateDemoOwnerPhones(tx)
       } else {
-        if (state.schema) throw new Error('Pilih database demo kosong. Skema savena sudah ada di database ini.')
-        const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')
-        await tx.exec(schema.replace(/^BEGIN;\s*/m, '').replace(/^COMMIT;\s*$/m, ''))
+        if (!state.schema) {
+          const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')
+          await tx.exec(schema.replace(/^BEGIN;\s*/m, '').replace(/^COMMIT;\s*$/m, ''))
+        }
         await tx.exec(await readFile(new URL('../db/queue.sql', import.meta.url), 'utf8'))
-        await seedDemo(tx)
+        if (!state.schema && seedFixtures) await seedDemo(tx)
       }
       if (!state.sanitation) {
         await tx.exec(await readFile(new URL('../db/boarding.sql', import.meta.url), 'utf8'))
-        await seedBoarding(tx)
+        if (seedFixtures) await seedBoarding(tx)
       }
     })
   } catch (error) {

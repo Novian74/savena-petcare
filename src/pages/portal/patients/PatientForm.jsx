@@ -1,13 +1,18 @@
 import { useState } from "react";
 import SaveForm from "../components/SaveForm";
 
-export default function PatientForm({ patient, owners, onSave, close }) {
-  const [newOwner, setNewOwner] = useState(!patient);
+export default function PatientForm({ patient, owners, onSave, onRemove, close }) {
+  const [ownerMode, setOwnerMode] = useState(patient ? "existing" : "new");
+  const editingOwner = ownerMode === "edit";
   return (
     <SaveForm
       close={close}
       onSave={onSave}
       label="Simpan pasien"
+      transform={(body) => editingOwner ? { ...body, updateOwner: true } : body}
+      footer={onRemove && ((busy) => (
+        <button className="btn secondary" type="button" disabled={busy} onClick={onRemove}>Hapus pasien</button>
+      ))}
     >
       <fieldset className="patient-form-group">
         <legend>Data hewan</legend>
@@ -59,24 +64,26 @@ export default function PatientForm({ patient, owners, onSave, close }) {
         <legend>Data pemilik</legend>
         <label className="field">
           Jenis pendaftaran pemilik
-          <select value={newOwner ? "new" : "existing"} onChange={(event) => setNewOwner(event.target.value === "new")}>
+          <select value={ownerMode} onChange={(event) => setOwnerMode(event.target.value)}>
             <option value="new">Daftarkan pemilik baru</option>
             <option value="existing" disabled={!owners.length}>Pilih pemilik terdaftar</option>
+            {patient && <option value="edit">Ubah data pemilik saat ini</option>}
           </select>
         </label>
-        {newOwner ? (
-          <div className="form-grid">
+        {ownerMode !== "existing" ? (
+          <div className="form-grid" key={ownerMode}>
+            {editingOwner && <input type="hidden" name="ownerId" value={patient.ownerId} />}
             <label className="field">
               Nama pemilik
-              <input name="ownerName" required maxLength={100} />
+              <input name="ownerName" defaultValue={editingOwner ? patient.owner : ""} required maxLength={100} />
             </label>
             <label className="field">
               Nomor kontak
-              <input name="phone" type="tel" maxLength={20} />
+              <input name="phone" type="tel" defaultValue={editingOwner ? patient.phone || "" : ""} maxLength={20} />
             </label>
             <label className="field owner-address-field">
               Alamat pemilik
-              <input name="address" maxLength={250} />
+              <input name="address" defaultValue={editingOwner ? patient.address || "" : ""} maxLength={250} />
             </label>
           </div>
         ) : (

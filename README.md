@@ -51,6 +51,8 @@ Jika PowerShell memblokir skrip `npm`, gunakan `npm.cmd ci` dan `npm.cmd run dev
 - [Portal dokter](http://127.0.0.1:5173/dokter)
 - [Data Pasien & Pemilik](http://127.0.0.1:5173/dokter/pasien), setelah masuk ke portal
 
-Gunakan [akun awal](server/seed.js) untuk masuk ke portal lokal. Aplikasi mengisi basis data lokal dengan data pasien dan kunjungan fiktif saat pertama dijalankan.
+Untuk memakai data klinik, isi `DATABASE_URL` dengan URL koneksi Neon dan `JWT_SECRET` di `.env` server. Basis data Neon perlu berisi skema Savena dan data impor. Saat `DATABASE_URL` kosong, server dapat menjalankan PostgreSQL lokal melalui PGlite.
 
-Lihat [contoh konfigurasi](.env.example) untuk menghubungkan server PostgreSQL atau mengatur nomor WhatsApp klinik. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.
+Setelah profil dokter tersedia di tabel `pemilik`, atur `SAVENA_DOCTOR_EMAIL` dan `SAVENA_DOCTOR_PASSWORD` sebagai variabel lingkungan, lalu jalankan `npm run doctor:create` sekali. Pilih `SAVENA_DOCTOR_ID` jika ada lebih dari satu profil dokter. Simpan kredensial server di luar Git.
+
+Lihat [contoh konfigurasi](.env.example) untuk pengaturan lokal. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.

@@ -19,7 +19,8 @@ const patientSchema = Joi.object({
   name: text(80).required(), species: Joi.valid('Kucing', 'Anjing', 'Kelinci', 'Lainnya').required(),
   breed: optional(80), birth: date.allow('').optional(), sex: optional(30), color: text(80).allow(''),
   ownerId: text(90), ownerName: text(100), phone: optional(20), address: optional(250),
-}).xor('ownerId', 'ownerName')
+  updateOwner: Joi.boolean().valid(true),
+}).or('ownerId', 'ownerName').with('updateOwner', ['ownerId', 'ownerName'])
 const recordSchema = Joi.object({
   petId: id, date: date.required(), type: Joi.valid(...types).required(),
   weight: Joi.number().greater(0).max(999).precision(2),
@@ -30,6 +31,7 @@ const recordSchema = Joi.object({
   }),
   medication: optional(1000), queueId: Joi.number().integer().positive(),
 }).xor('diagnosisId', 'diagnosisText').with('diagnosisId', ['weight', 'temperature'])
+const recordUpdateSchema = recordSchema.keys({ queueId: Joi.forbidden() })
 const queueTime = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
@@ -41,10 +43,14 @@ const petsSQL = `
   FROM savena.hewan h JOIN savena.pemilik p ON h.id_pemilik = p.id_pemilik
 `
 const recordsSQL = `
-  SELECT k.id_kunjungan AS id, k.tanggal_kunjungan::text AS date, k.jenis_kunjungan AS type,
+  SELECT k.id_kunjungan AS id, k.tanggal_kunjungan::text AS date,
+    CASE k.jenis_kunjungan
+      WHEN 'Baru' THEN 'Ambulator Medis' WHEN 'Sakit Baru' THEN 'Ambulator Medis'
+      WHEN 'Kontrol' THEN 'Kontrol / Booster' ELSE k.jenis_kunjungan END AS type,
     k.id_hewan AS "petId", h.nama_hewan AS pet, h.spesies AS species, h.ras AS breed,
     p.nama_pemilik AS owner, p.no_hp AS phone, k.bb_kg::float AS weight, k.suhu_c::float AS temperature,
     k.anamnesa AS complaint, k.id_diagnosa AS "diagnosisId",
+    k.diagnosa_catatan AS "diagnosisText", k.id_transaksi IS NULL AS "canRemove",
     COALESCE(k.diagnosa_catatan, d.nama_baku) AS diagnosis,
     d.kategori AS category, k.terapi_tindakan AS treatment, k.terapi_obat AS medication,
     CASE k.paraf_dokter WHEN 'YN' THEN 'drh. Yuriska N.' ELSE k.paraf_dokter END AS doctor,
@@ -112,7 +118,10 @@ export function createApi(db) {
     next()
   })
 
-  api.get('/health', (_req, res) => res.json({ status: 'ok', database: 'PostgreSQL' }))
+  api.get('/health', async (_req, res) => {
+    await db.query('SELECT 1')
+    res.json({ status: 'ok', database: 'PostgreSQL' })
+  })
   api.post('/chat', validate(Joi.object({ message: text(500).required() })), (req, res) => {
     res.json(chatReply(req.input.message))
   })
@@ -151,7 +160,8 @@ export function createApi(db) {
   api.get('/clinic', async (_req, res) => {
     const [pets, owners, records, queue, diagnoses] = await Promise.all([
       db.query(`${petsSQL} ORDER BY h.nama_hewan`),
-      db.query(`SELECT id_pemilik AS id, nama_pemilik AS name FROM savena.pemilik WHERE role = 'Pemilik' ORDER BY name`),
+      db.query(`SELECT id_pemilik AS id, nama_pemilik AS name FROM savena.pemilik
+        WHERE role IN ('Klien', 'Pemilik') ORDER BY name, id_pemilik`),
       db.query(`${recordsSQL} ORDER BY k.tanggal_kunjungan DESC, k.id_kunjungan DESC`),
       db.query(`${queueSQL} ORDER BY a.id`),
       db.query('SELECT id_diagnosa AS id, nama_baku AS name FROM savena.ref_diagnosa ORDER BY name'),
@@ -160,14 +170,27 @@ export function createApi(db) {
   })
 
   async function savePatient(input, patientId, editing = false) {
+    if ((input.updateOwner && !editing) || (input.ownerId && input.ownerName && !input.updateOwner)) {
+      throw httpError(400, 'Pilih cara menyimpan data pemilik.')
+    }
     return db.transaction(async (tx) => {
       const ownerId = input.ownerId || `OWN-${randomUUID()}`
       if (input.ownerId) {
-        const { rows } = await tx.query("SELECT 1 FROM savena.pemilik WHERE id_pemilik = $1 AND role = 'Pemilik'", [ownerId])
+        const { rows } = await tx.query("SELECT 1 FROM savena.pemilik WHERE id_pemilik = $1 AND role IN ('Klien', 'Pemilik')", [ownerId])
         if (!rows.length) throw httpError(400, 'Pemilik tidak ditemukan.')
+        if (input.updateOwner) {
+          const { rows: [current] } = await tx.query(
+            'SELECT id_pemilik FROM savena.hewan WHERE id_hewan = $1 FOR UPDATE', [patientId],
+          )
+          if (!current || current.id_pemilik !== ownerId) throw httpError(409, 'Hubungan pemilik berubah. Muat ulang data pasien.')
+          await tx.query(`
+            UPDATE savena.pemilik SET nama_pemilik = $2, no_hp = $3, alamat = $4
+            WHERE id_pemilik = $1
+          `, [ownerId, input.ownerName, input.phone || null, input.address || null])
+        }
       } else {
         await tx.query(`
-          INSERT INTO savena.pemilik (id_pemilik, nama_pemilik, no_hp, alamat, role) VALUES ($1,$2,$3,$4,'Pemilik')
+          INSERT INTO savena.pemilik (id_pemilik, nama_pemilik, no_hp, alamat, role) VALUES ($1,$2,$3,$4,'Klien')
         `, [ownerId, input.ownerName, input.phone || null, input.address || null])
       }
       const values = [patientId, ownerId, input.name, input.species, input.breed || null,
@@ -192,6 +215,19 @@ export function createApi(db) {
   })
   api.put('/patients/:id', validate(patientSchema), async (req, res) => {
     res.json(await savePatient(req.input, req.params.id, true))
+  })
+
+  api.delete('/patients/:id', async (req, res) => {
+    try {
+      const { rows: [patient] } = await db.query(
+        'DELETE FROM savena.hewan WHERE id_hewan = $1 RETURNING id_hewan AS id', [req.params.id],
+      )
+      if (!patient) throw httpError(404, 'Pasien tidak ditemukan.')
+      res.json(patient)
+    } catch (error) {
+      if (error.code === '23503') throw httpError(409, 'Pasien sudah terhubung ke riwayat klinik dan tidak bisa dihapus.')
+      throw error
+    }
   })
 
   api.post('/records', validate(recordSchema), async (req, res) => {
@@ -219,6 +255,40 @@ export function createApi(db) {
       }
     })
     res.status(201).json({ id: recordId })
+  })
+
+  api.put('/records/:id', validate(recordUpdateSchema), async (req, res) => {
+    const item = req.input
+    const { rows: [visit] } = await db.query(`
+      UPDATE savena.rekam_medis_ambulator
+      SET tanggal_kunjungan = $3,
+          jenis_kunjungan = CASE
+            WHEN jenis_kunjungan IN ('Baru', 'Sakit Baru') AND $4 = 'Ambulator Medis' THEN jenis_kunjungan
+            WHEN jenis_kunjungan = 'Kontrol' AND $4 = 'Kontrol / Booster' THEN jenis_kunjungan
+            ELSE $4 END,
+          bb_kg = $5, suhu_c = $6, anamnesa = $7, id_diagnosa = $8, diagnosa_catatan = $9,
+          terapi_tindakan = $10, terapi_obat = $11
+      WHERE id_kunjungan = $1 AND id_hewan = $2
+      RETURNING id_kunjungan AS id
+    `, [req.params.id, item.petId, item.date, item.type, item.weight ?? null, item.temperature ?? null,
+      item.complaint, item.diagnosisId ?? null, item.diagnosisText ?? null, item.treatment || null, item.medication || null])
+    if (!visit) throw httpError(404, 'Kunjungan tidak ditemukan.')
+    res.json(visit)
+  })
+
+  api.delete('/records/:id', async (req, res) => {
+    try {
+      const { rows: [visit] } = await db.query(`
+        DELETE FROM savena.rekam_medis_ambulator
+        WHERE id_kunjungan = $1 AND id_transaksi IS NULL
+        RETURNING id_kunjungan AS id
+      `, [req.params.id])
+      if (!visit) throw httpError(409, 'Kunjungan tidak ditemukan atau terhubung ke transaksi.')
+      res.json(visit)
+    } catch (error) {
+      if (error.code === '23503') throw httpError(409, 'Kunjungan terhubung ke data klinik lain dan tidak bisa dihapus.')
+      throw error
+    }
   })
 
   api.post('/queue', validate(Joi.object({ petId: id, complaint: text(500).required() })), async (req, res) => {

@@ -8,6 +8,7 @@ import Boarding from "./boarding/Boarding";
 import Login from "./components/Login";
 import { QueueForm, RecordDetail, RecordForm } from "./components/ClinicForms";
 import Dashboard from "./dashboard/Dashboard";
+import SaveForm from "./components/SaveForm";
 import Patients from "./patients/Patients";
 import PatientForm from "./patients/PatientForm";
 import PatientHistory, { patientHistoryPath } from "./records/PatientHistory";
@@ -162,10 +163,6 @@ function DoctorWorkspace({ session, endSession }) {
           <Link to="/" className="back-public">
             <ArrowLeft size={17} /> Kembali ke Beranda Publik
           </Link>
-          <div className="top-clinic-status">
-            <i /> 09.00–21.00 WIB
-          </div>
-          <DoctorAvatar user={session.user} />
         </header>
         {isBoarding ? (
           <main className="portal-main">
@@ -232,9 +229,16 @@ function DoctorWorkspace({ session, endSession }) {
             patient={modal.patient}
             owners={data.owners}
             close={close}
+            onRemove={modal.patient ? () => open({
+              kind: "remove",
+              title: "Hapus pasien",
+              description: `Hapus profil ${modal.patient.name} dari daftar pasien?`,
+              path: `/patients/${encodeURIComponent(modal.patient.id)}`,
+              notice: "Profil pasien dihapus.",
+            }) : undefined}
             onSave={(body) =>
               save(
-                modal.patient ? `/patients/${modal.patient.id}` : "/patients",
+                modal.patient ? `/patients/${encodeURIComponent(modal.patient.id)}` : "/patients",
                 body,
                 "Data pasien tersimpan.",
                 modal.patient ? "PUT" : "POST",
@@ -253,19 +257,39 @@ function DoctorWorkspace({ session, endSession }) {
         </Dialog>
       )}
       {modal?.kind === "record" && (
-        <Dialog title="Entri rekam medis baru" close={close}>
+        <Dialog title={modal.record ? "Ubah rekam medis" : "Entri rekam medis baru"} close={close}>
           <RecordForm
             pets={data.pets}
             diagnoses={data.diagnoses}
             options={modal}
             close={close}
-            onSave={(body) => save("/records", body, "Rekam medis tersimpan.")}
+            onSave={(body) => save(
+              modal.record ? `/records/${encodeURIComponent(modal.record.id)}` : "/records",
+              body, "Rekam medis tersimpan.", modal.record ? "PUT" : "POST",
+            )}
           />
         </Dialog>
       )}
       {modal?.kind === "detail" && (
         <Dialog title="Detail rekam medis" close={close}>
-          <RecordDetail visit={modal.record} />
+          <RecordDetail
+            visit={modal.record}
+            onEdit={() => open({ kind: "record", record: modal.record })}
+            onRemove={modal.record.canRemove ? () => open({
+              kind: "remove",
+              title: "Hapus kunjungan",
+              description: `Hapus kunjungan ${modal.record.pet} dengan ID ${modal.record.id}?`,
+              path: `/records/${encodeURIComponent(modal.record.id)}`,
+              notice: "Kunjungan dihapus.",
+            }) : undefined}
+          />
+        </Dialog>
+      )}
+      {modal?.kind === "remove" && (
+        <Dialog title={modal.title} close={close}>
+          <SaveForm close={close} label="Hapus" onSave={() => save(modal.path, undefined, modal.notice, "DELETE")}>
+            <p>{modal.description}</p>
+          </SaveForm>
         </Dialog>
       )}
     </div>

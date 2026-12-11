@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ClipboardPlus } from "lucide-react";
-import { boardingDays, boardingRates } from "../../../../clinic.js";
+import { boardingDays } from "../../../../clinic.js";
 import { Alert } from "../../../shared/common";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
@@ -20,7 +20,7 @@ function PreventiveChoice({ title, name }) {
   );
 }
 
-export default function CheckInForm({ pets, cages, cageId, chooseCage, today, onSave }) {
+export default function CheckInForm({ pets, cages, cageId, chooseCage, today, rates, onSave }) {
   const [start, setStart] = useState(today);
   const [plannedEnd, setPlannedEnd] = useState(() =>
     new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10),
@@ -29,8 +29,8 @@ export default function CheckInForm({ pets, cages, cageId, chooseCage, today, on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const days = boardingDays(start, plannedEnd);
-  const foodRate = food === "klinik" ? boardingRates.clinicFood : 0;
-  const estimate = days >= 0 ? rupiah.format(Math.max(1, days) * (boardingRates.room + foodRate)) : "—";
+  const foodRate = food === "klinik" ? rates.clinicFood : 0;
+  const estimate = days >= 0 ? rupiah.format(Math.max(1, days) * (rates.room + foodRate)) : "—";
 
   async function submit(event) {
     event.preventDefault();
@@ -99,7 +99,7 @@ export default function CheckInForm({ pets, cages, cageId, chooseCage, today, on
           <label>
             <input type="radio" name="food" value="klinik" checked={food === "klinik"}
               onChange={(event) => setFood(event.target.value)} />
-            <span>Pakan klinik<small>+ {rupiah.format(boardingRates.clinicFood)} per hari</small></span>
+            <span>Pakan klinik<small>+ {rupiah.format(rates.clinicFood)} per hari</small></span>
           </label>
         </fieldset>
         <label className="boarding-consent">

@@ -59,7 +59,6 @@
   color: var(--slate);
 }
 .clinic-status i,
-.top-clinic-status i,
 .mini-badge i {
   display: inline-block;
   width: 8px;
@@ -152,7 +151,6 @@
 }
 .back-public {
   display: inline-flex;
-  margin-right: auto;
   align-items: center;
   gap: 7px;
   color: var(--slate);
@@ -163,16 +161,6 @@
 }
 .back-public svg {
   color: var(--cyan-text);
-}
-.top-clinic-status {
-  padding: 5px 9px;
-  border: 1px solid #b4e9f4;
-  border-radius: 999px;
-  color: var(--navy);
-  background: #e7f8fb;
-  font-size: 11px;
-  font-weight: 690;
-  white-space: nowrap;
 }
 .portal-menu-toggle {
   display: none;
@@ -835,9 +823,6 @@ td .icon-button {
   .portal-menu-toggle {
     display: inline-grid;
   }
-  .portal-top .doctor-avatar {
-    margin-left: auto;
-  }
   .log-panel {
     scroll-margin-top: 74px;
   }
@@ -845,10 +830,6 @@ td .icon-button {
 @media (max-width: 650px) {
   .portal-top {
     gap: 6px;
-  }
-  .portal-top .top-clinic-status,
-  .portal-top .doctor-avatar > div {
-    display: none;
   }
   .portal-top .back-public {
     font-size: 11px;

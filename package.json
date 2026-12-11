@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=.env server/index.js",
+    "doctor:create": "node --env-file-if-exists=.env server/create-doctor.js",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/index.js --built"
   },

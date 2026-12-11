@@ -4,7 +4,7 @@ import { Alert } from "../../../shared/common";
 function Submit({ busy, close, label = "Simpan", footer }) {
   return (
     <div className="dialog-actions">
-      {footer}
+      {typeof footer === "function" ? footer(busy) : footer}
       <button className="btn secondary" type="button" disabled={busy} onClick={close}>
         Batal
       </button>

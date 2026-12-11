@@ -227,7 +227,7 @@ export function exportRecords(records) {
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "savena-rekam-medis-demo.csv";
+  link.download = "savena-rekam-medis.csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

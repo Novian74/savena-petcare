@@ -251,7 +251,7 @@ export default function Boarding({ request, pets }) {
             <CageMap cages={data.cages} current={current} today={data.today}
               choose={focusForm} show={show} adjust={adjust} busy={capacityBusy} />
             <CheckInForm pets={availablePets} cages={availableCages} cageId={selectedCage}
-              chooseCage={setCage} today={data.today}
+              chooseCage={setCage} today={data.today} rates={data.rates}
               onSave={(body) => mutate("/boarding/stays", body, "Check-in penitipan tersimpan.")} />
             <StayTable active={active} finished={finished} today={data.today} show={show}
               checkout={(stay) => setDialog({ kind: "checkout", stay })} />
