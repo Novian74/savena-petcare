@@ -56,3 +56,7 @@ Untuk memakai data klinik, isi `DATABASE_URL` dengan URL koneksi Neon dan `JWT_S
 Setelah profil dokter tersedia di tabel `pemilik`, atur `SAVENA_DOCTOR_EMAIL` dan `SAVENA_DOCTOR_PASSWORD` sebagai variabel lingkungan, lalu jalankan `npm run doctor:create` sekali. Pilih `SAVENA_DOCTOR_ID` jika ada lebih dari satu profil dokter. Simpan kredensial server di luar Git.
 
 Lihat [contoh konfigurasi](.env.example) untuk pengaturan lokal. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.
+
+## Deploy di Vercel
+
+Impor repo dengan preset Vite dari direktori root. [Konfigurasi Vercel](vercel.json) menyajikan hasil build React dan mengarahkan `/api` ke Express. Untuk mengaktifkan Portal Dokter, atur `DATABASE_URL` dan `JWT_SECRET` sebagai environment variable server di Production, lalu deploy. Gunakan kunci sesi Production yang berbeda dari pengembangan lokal.

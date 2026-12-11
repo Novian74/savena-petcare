@@ -317,6 +317,7 @@ export function createApi(db) {
   api.use((error, _req, res, _next) => {
     if (error.code === '23503') return res.status(400).json({ message: 'Pasien atau diagnosis tidak ditemukan.' })
     if (error.code === '23505') return res.status(409).json({ message: 'Pasien sudah mengantre atau masih ada pemeriksaan aktif.' })
+    if (error.status === 503) return res.status(503).json({ message: 'Portal dokter belum tersedia.' })
     const status = error.status >= 400 && error.status < 500 ? error.status : 500
     if (status === 500) console.error(error)
     res.status(status).json({ message: status === 500 ? 'Terjadi kesalahan pada server.' : error.message })

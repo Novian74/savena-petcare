@@ -2,18 +2,13 @@ import express from 'express'
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import { openDatabase } from './db.js'
-import { createApi } from './api.js'
+import { createApp } from './app.js'
 
 const built = process.argv.includes('--built')
 const port = Number(process.env.PORT || 5173)
 const db = await openDatabase()
-const app = express()
+const app = createApp(db)
 const httpServer = createServer(app)
-app.disable('x-powered-by')
-app.use('/api', express.json({ limit: '16kb' }), createApi(db))
-app.use('/api', (error, _req, res, _next) => {
-  res.status(error.status === 413 ? 413 : 400).json({ message: 'Permintaan JSON tidak valid.' })
-})
 
 let vite
 if (built) {
