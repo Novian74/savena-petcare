@@ -5,18 +5,22 @@ import { whatsappLink } from "./whatsapp";
 
 export async function api(
   path,
-  { token, body, method = body ? "POST" : "GET" } = {},
+  { token, body, method = body ? "POST" : "GET", responseType = "json" } = {},
 ) {
   const response = await fetch(`/api${path}`, {
     method,
     headers: {
       ...(body && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
+      ...(responseType === "pdf" && { Accept: "application/pdf" }),
     },
     body: body && JSON.stringify(body),
   });
+  if (responseType === "pdf" && response.ok && response.headers.get("content-type")?.startsWith("application/pdf")) {
+    return response.blob();
+  }
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data) {
+  if (!response.ok || !data || responseType === "pdf") {
     throw Object.assign(
       new Error(data?.message || "Server belum bisa dihubungi."),
       { status: response.status },

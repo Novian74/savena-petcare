@@ -5,6 +5,7 @@ import Joi from 'joi'
 import jwt from 'jsonwebtoken'
 import { clinic, doctorInitials, hoursSummary, hoursToday } from '../clinic.js'
 import { registerBoarding } from './boarding.js'
+import { findActiveService, listServices, registerServices } from './services.js'
 
 const text = (length) => Joi.string().trim().max(length)
 const optional = (length) => text(length).allow('').default('')
@@ -14,7 +15,6 @@ const date = Joi.string().pattern(/^[1-9]\d{3}-\d{2}-\d{2}$/).custom((value, hel
   if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== value) return helpers.error('string.isoDate')
   return value
 })
-const types = ['Ambulator Medis', 'Kontrol / Booster', 'Grooming', 'Pakan Klinis', 'Penitipan']
 const patientSchema = Joi.object({
   name: text(80).required(), species: Joi.valid('Kucing', 'Anjing', 'Kelinci', 'Lainnya').required(),
   breed: optional(80), birth: date.allow('').optional(), sex: optional(30), color: text(80).allow(''),
@@ -22,7 +22,7 @@ const patientSchema = Joi.object({
   updateOwner: Joi.boolean().valid(true),
 }).or('ownerId', 'ownerName').with('updateOwner', ['ownerId', 'ownerName'])
 const recordSchema = Joi.object({
-  petId: id, date: date.required(), type: Joi.valid(...types).required(),
+  petId: id, date: date.required(), type: text(90).required(),
   weight: Joi.number().greater(0).max(999).precision(2),
   temperature: Joi.number().min(35).max(42).precision(2),
   complaint: text(1000).required(), diagnosisId: text(90), diagnosisText: text(250),
@@ -42,11 +42,15 @@ const petsSQL = `
     p.id_pemilik AS "ownerId", p.nama_pemilik AS owner, p.no_hp AS phone, p.alamat AS address
   FROM savena.hewan h JOIN savena.pemilik p ON h.id_pemilik = p.id_pemilik
 `
+const recordType = `CASE
+  WHEN k.id_layanan IS NOT NULL THEN k.jenis_kunjungan
+  WHEN k.jenis_kunjungan IN ('Baru', 'Sakit Baru') THEN 'Ambulator Medis'
+  WHEN k.jenis_kunjungan = 'Kontrol' THEN 'Kontrol / Booster'
+  ELSE k.jenis_kunjungan END`
 const recordsSQL = `
   SELECT k.id_kunjungan AS id, k.tanggal_kunjungan::text AS date,
-    CASE k.jenis_kunjungan
-      WHEN 'Baru' THEN 'Ambulator Medis' WHEN 'Sakit Baru' THEN 'Ambulator Medis'
-      WHEN 'Kontrol' THEN 'Kontrol / Booster' ELSE k.jenis_kunjungan END AS type,
+    ${recordType} AS type,
+    COALESCE(k.id_layanan = 'kontrol', k.jenis_kunjungan IN ('Kontrol', 'Kontrol / Booster')) AS "followUp",
     k.id_hewan AS "petId", h.nama_hewan AS pet, h.spesies AS species, h.ras AS breed,
     p.nama_pemilik AS owner, p.no_hp AS phone, k.bb_kg::float AS weight, k.suhu_c::float AS temperature,
     k.anamnesa AS complaint, k.id_diagnosa AS "diagnosisId",
@@ -79,6 +83,12 @@ function validate(schema) {
     req.input = value
     next()
   }
+}
+
+async function requireActiveService(tx, name) {
+  const service = await findActiveService(tx, name)
+  if (!service) throw httpError(400, 'Pilih layanan yang masih aktif di Pengaturan.')
+  return service
 }
 
 function chatReply(message) {
@@ -156,17 +166,19 @@ export function createApi(db) {
   })
 
   registerBoarding(api, db, { date, validate, httpError })
+  registerServices(api, db, { validate, httpError })
 
   api.get('/clinic', async (_req, res) => {
-    const [pets, owners, records, queue, diagnoses] = await Promise.all([
+    const [pets, owners, records, queue, diagnoses, services] = await Promise.all([
       db.query(`${petsSQL} ORDER BY h.nama_hewan`),
       db.query(`SELECT id_pemilik AS id, nama_pemilik AS name FROM savena.pemilik
         WHERE role IN ('Klien', 'Pemilik') ORDER BY name, id_pemilik`),
       db.query(`${recordsSQL} ORDER BY k.tanggal_kunjungan DESC, k.id_kunjungan DESC`),
       db.query(`${queueSQL} ORDER BY a.id`),
       db.query('SELECT id_diagnosa AS id, nama_baku AS name FROM savena.ref_diagnosa ORDER BY name'),
+      listServices(db),
     ])
-    res.json({ pets: pets.rows, owners: owners.rows, records: records.rows, queue: queue.rows, diagnoses: diagnoses.rows })
+    res.json({ pets: pets.rows, owners: owners.rows, records: records.rows, queue: queue.rows, diagnoses: diagnoses.rows, services })
   })
 
   async function savePatient(input, patientId, editing = false) {
@@ -206,7 +218,9 @@ export function createApi(db) {
       `
       const { rows: [saved] } = await tx.query(statement, values)
       if (!saved) throw httpError(404, 'Pasien tidak ditemukan.')
-      return saved
+      if (editing) return saved
+      const { rows: [patient] } = await tx.query(`${petsSQL} WHERE h.id_hewan = $1`, [saved.id])
+      return patient
     })
   }
 
@@ -234,6 +248,7 @@ export function createApi(db) {
     const item = req.input
     const recordId = `AMB-${item.date.slice(0, 4)}-${Date.now().toString(36)}${randomUUID().slice(0, 4)}`.toUpperCase()
     await db.transaction(async (tx) => {
+      const service = await requireActiveService(tx, item.type)
       if (item.queueId) {
         const { rows } = await tx.query(`
           SELECT 1 FROM savena.antrian_demo WHERE id = $1 AND id_hewan = $2 AND status = 'diperiksa' FOR UPDATE
@@ -243,12 +258,12 @@ export function createApi(db) {
       await tx.query(`
         INSERT INTO savena.rekam_medis_ambulator
           (id_kunjungan, id_hewan, tanggal_kunjungan, jenis_kunjungan, bb_kg, suhu_c, anamnesa,
-           id_diagnosa, diagnosa_catatan, terapi_tindakan, terapi_obat, paraf_dokter)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-      `, [recordId, item.petId, item.date, item.type, item.weight ?? null,
+           id_diagnosa, diagnosa_catatan, terapi_tindakan, terapi_obat, paraf_dokter, id_layanan)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+      `, [recordId, item.petId, item.date, service.name, item.weight ?? null,
         item.temperature ?? null, item.complaint, item.diagnosisId ?? null,
         item.diagnosisText ?? null, item.treatment || null, item.medication || null,
-        doctorInitials(req.doctor.name)])
+        doctorInitials(req.doctor.name), service.id])
       if (item.queueId) {
         await tx.query("UPDATE savena.antrian_demo SET status = 'selesai', id_kunjungan = $1 WHERE id = $2",
           [recordId, item.queueId])
@@ -259,21 +274,24 @@ export function createApi(db) {
 
   api.put('/records/:id', validate(recordUpdateSchema), async (req, res) => {
     const item = req.input
-    const { rows: [visit] } = await db.query(`
-      UPDATE savena.rekam_medis_ambulator
-      SET tanggal_kunjungan = $3,
-          jenis_kunjungan = CASE
-            WHEN jenis_kunjungan IN ('Baru', 'Sakit Baru') AND $4 = 'Ambulator Medis' THEN jenis_kunjungan
-            WHEN jenis_kunjungan = 'Kontrol' AND $4 = 'Kontrol / Booster' THEN jenis_kunjungan
-            ELSE $4 END,
-          bb_kg = $5, suhu_c = $6, anamnesa = $7, id_diagnosa = $8, diagnosa_catatan = $9,
-          terapi_tindakan = $10, terapi_obat = $11
-      WHERE id_kunjungan = $1 AND id_hewan = $2
-      RETURNING id_kunjungan AS id
-    `, [req.params.id, item.petId, item.date, item.type, item.weight ?? null, item.temperature ?? null,
-      item.complaint, item.diagnosisId ?? null, item.diagnosisText ?? null, item.treatment || null, item.medication || null])
-    if (!visit) throw httpError(404, 'Kunjungan tidak ditemukan.')
-    res.json(visit)
+    const recordId = req.params.id
+    await db.transaction(async (tx) => {
+      const { rows: [current] } = await tx.query(`
+        SELECT ${recordType} AS type, k.jenis_kunjungan AS name, k.id_layanan AS id
+        FROM savena.rekam_medis_ambulator k WHERE k.id_kunjungan = $1 AND k.id_hewan = $2 FOR UPDATE
+      `, [recordId, item.petId])
+      if (!current) throw httpError(404, 'Kunjungan tidak ditemukan.')
+      const service = item.type === current.type ? current : await requireActiveService(tx, item.type)
+      await tx.query(`
+        UPDATE savena.rekam_medis_ambulator
+        SET tanggal_kunjungan = $3, jenis_kunjungan = $4, bb_kg = $5, suhu_c = $6, anamnesa = $7,
+          id_diagnosa = $8, diagnosa_catatan = $9, terapi_tindakan = $10, terapi_obat = $11, id_layanan = $12
+        WHERE id_kunjungan = $1 AND id_hewan = $2
+      `, [recordId, item.petId, item.date, service.name, item.weight ?? null, item.temperature ?? null,
+        item.complaint, item.diagnosisId ?? null, item.diagnosisText ?? null, item.treatment || null,
+        item.medication || null, service.id])
+    })
+    res.json({ id: recordId })
   })
 
   api.delete('/records/:id', async (req, res) => {

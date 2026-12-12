@@ -1,10 +1,9 @@
 import { doctorInitials } from "../../../../clinic.js";
-import { VitalFields } from "../components/ClinicForms";
+import { VisitTypeField, VitalFields } from "../components/ClinicForms";
 import SaveForm from "../components/SaveForm";
-import { visitTypes } from "../dashboard/analytics";
 import { jakartaDate } from "../patients/PatientProfile";
 
-export default function VisitForm({ pet, doctor, close, onSave }) {
+export default function VisitForm({ pet, doctor, services, close, onSave }) {
   return (
     <SaveForm
       close={close}
@@ -13,7 +12,6 @@ export default function VisitForm({ pet, doctor, close, onSave }) {
       transform={({ weight, temperature, ...fields }) => ({
         ...fields,
         petId: pet.id,
-        type: visitTypes[0],
         ...(weight && { weight: Number(weight) }),
         ...(temperature && { temperature: Number(temperature) }),
       })}
@@ -25,6 +23,7 @@ export default function VisitForm({ pet, doctor, close, onSave }) {
           Tanggal
           <input type="date" name="date" defaultValue={jakartaDate.format(new Date())} required />
         </label>
+        <VisitTypeField services={services} />
         <VitalFields />
       </div>
       <label className="field">

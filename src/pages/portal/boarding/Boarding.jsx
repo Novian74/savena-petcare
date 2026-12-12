@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  BedDouble, Check, ChevronRight, Clock3, History, LayoutGrid, Minus, PawPrint, Plus,
-  TriangleAlert,
+  BedDouble, Check, ChevronRight, Clock3, Download, History, LayoutGrid, Minus, PawPrint, Plus,
+  Settings, TriangleAlert,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Alert, Dialog } from "../../../shared/common";
+import { downloadCsv } from "../../../shared/csv";
+import { downloadFile } from "../../../shared/download";
 import SaveForm from "../components/SaveForm";
 import { matches, SearchInput } from "../components/SearchInput";
 import { decimal, showDate } from "../dashboard/analytics";
+import PatientForm from "../patients/PatientForm";
 import CheckInForm from "./CheckInForm";
 import "./boarding.css";
 
@@ -90,6 +94,25 @@ function preventiveStatus(stay) {
   return missing.join(" · ") || "Belum tercatat";
 }
 
+function foodLabel(food) {
+  if (food === "klinik") return "Pakan klinik";
+  if (food === "sendiri") return "Pakan sendiri";
+  return food || "";
+}
+
+function exportStays(stays, ongoing) {
+  downloadCsv(`savena-penitipan-${ongoing ? "aktif" : "riwayat"}.csv`, [
+    ["ID Penitipan", "Hewan", "Pemilik", "Spesies", "Kandang", "Status Penitipan",
+      "Tanggal Masuk", "Rencana Keluar", "Tanggal Keluar", "Status Vaksin", "Obat Cacing",
+      "Berat Badan (kg)", "Kondisi Hewan", "Pakan", "Tarif Kandang Harian (Rp)", "Biaya Pakan Harian (Rp)"],
+    ...stays.map((stay) => [
+      stay.id, stay.pet, stay.owner, stay.species, stay.cageId, ongoing ? "Sedang Berjalan" : "Selesai",
+      stay.start, stay.plannedEnd, stay.actualEnd, stay.vaccine, stay.deworming,
+      stay.weight, stay.condition, foodLabel(stay.food), stay.roomRate, stay.foodRate,
+    ]),
+  ]);
+}
+
 function StayTable({ active, finished, today, checkout, show }) {
   const [tab, setTab] = useState("active");
   const [query, setQuery] = useState("");
@@ -104,8 +127,13 @@ function StayTable({ active, finished, today, checkout, show }) {
           <button type="button" aria-pressed={ongoing} onClick={() => { setTab("active"); setExpanded(false); }}>Sedang Berjalan ({active.length})</button>
           <button type="button" aria-pressed={!ongoing} onClick={() => { setTab("finished"); setExpanded(false); }}>Riwayat Selesai</button>
         </div>
-        <SearchInput value={query} change={(value) => { setQuery(value); setExpanded(false); }}
-          label="Cari penitipan" placeholder="Cari nama hewan atau kandang…" />
+        <div className="actions boarding-table-actions">
+          <SearchInput value={query} change={(value) => { setQuery(value); setExpanded(false); }}
+            label="Cari penitipan" placeholder="Cari hewan, pemilik, atau kandang…" />
+          <button className="btn secondary" type="button" disabled={!filtered.length}
+            aria-label={`Ekspor CSV ${ongoing ? "penitipan aktif" : "riwayat penitipan"}`}
+            onClick={() => exportStays(filtered, ongoing)}><Download size={16} /> Ekspor CSV</button>
+        </div>
       </div>
       <div className="table-scroll" role="region" aria-label="Tabel penitipan" tabIndex={0}>
         <table>
@@ -170,12 +198,15 @@ function Sanitation({ cages, logs, close, onSave }) {
   );
 }
 
-export default function Boarding({ request, pets }) {
+export default function Boarding({ request, pets, owners, patientsReady, registerPatient }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [recentConsent, setRecentConsent] = useState(null);
+  const [pdfRequest, setPdfRequest] = useState(null);
   const [dialog, setDialog] = useState(null);
   const [cage, setCage] = useState("");
+  const [patientId, setPatientId] = useState("");
   const [capacityBusy, setCapacityBusy] = useState(false);
   const loadVersion = useRef(0);
   const reload = useCallback(async () => {
@@ -193,9 +224,38 @@ export default function Boarding({ request, pets }) {
   async function mutate(path, body, message) {
     setError("");
     setNotice("");
-    await request(path, { method: "POST", body });
+    setRecentConsent(null);
+    const result = await request(path, { method: "POST", body });
     setNotice(message);
     await reload().catch((failure) => setError(failure.message));
+    return result;
+  }
+
+  async function downloadConsent(id) {
+    setPdfRequest({ id, busy: true });
+    try {
+      const file = await request(`/boarding/stays/${encodeURIComponent(id)}/consent.pdf`, { responseType: "pdf" });
+      downloadFile(`savena-persetujuan-penitipan-${id}.pdf`, file);
+      setPdfRequest((current) => current?.id === id ? null : current);
+    } catch {
+      setPdfRequest((current) => current?.id === id
+        ? { id, error: "PDF persetujuan belum bisa diunduh. Coba klik Unduh PDF lagi." } : current);
+    }
+  }
+
+  async function saveCheckIn(body) {
+    const { id } = await mutate("/boarding/stays", body, "Check-in penitipan tersimpan.");
+    setRecentConsent(id);
+    void downloadConsent(id);
+  }
+
+  function consentButton(id, className) {
+    const busy = pdfRequest?.id === id && pdfRequest.busy;
+    return (
+      <button type="button" className={className} disabled={busy} onClick={() => downloadConsent(id)}>
+        <Download size={16} /> {busy ? "Menyiapkan PDF…" : "Unduh PDF"}
+      </button>
+    );
   }
 
   async function adjust(action) {
@@ -214,13 +274,21 @@ export default function Boarding({ request, pets }) {
     document.getElementById("boarding-patient")?.focus();
   }
 
+  function newPatient(name) {
+    const matchingOwners = owners.filter((owner) => owner.name.toLocaleLowerCase("id-ID") === name.toLocaleLowerCase("id-ID"));
+    setDialog({
+      kind: "patient", name: matchingOwners.length ? "" : name,
+      ownerId: matchingOwners.length === 1 ? matchingOwners[0].id : undefined,
+    });
+  }
+
   const close = () => setDialog(null);
   const active = data?.stays.filter((stay) => !stay.actualEnd) || [];
   const finished = data?.stays.filter((stay) => stay.actualEnd) || [];
   const current = new Map(active.map((stay) => [stay.cageId, stay]));
   const availableCages = data?.cages.filter(({ id }) => !current.has(id)) || [];
   const petsInBoarding = new Set(active.map((stay) => stay.petId));
-  const availablePets = pets.filter((pet) => !petsInBoarding.has(pet.id));
+  const patient = petsInBoarding.has(patientId) ? undefined : pets.find((pet) => pet.id === patientId);
   const selectedCage = availableCages.some(({ id }) => id === cage) ? cage : availableCages[0]?.id || "";
   const show = (stay) => setDialog({ kind: "detail", stay });
 
@@ -233,13 +301,20 @@ export default function Boarding({ request, pets }) {
         </div>
         {data && (
           <div className="actions">
+            <Link className="btn secondary" to="/dokter/penitipan/pengaturan"><Settings size={17} /> Pengaturan</Link>
             <button className="btn secondary" onClick={() => setDialog({ kind: "sanitation" })}><History size={17} /> Log Sanitasi</button>
-            <button className="btn primary" disabled={!availableCages.length} onClick={() => focusForm()}><Plus size={17} /> Check-In Baru</button>
+            <button className="btn primary" disabled={!patientsReady || !availableCages.length} onClick={() => focusForm()}><Plus size={17} /> Check-In Baru</button>
           </div>
         )}
       </header>
       <Alert>{error}</Alert>
-      {notice && <p className="success-notice" role="status"><Check size={17} /> {notice}</p>}
+      {notice && (
+        <div className="success-notice">
+          <span role="status"><Check size={17} /> {notice}</span>
+          {recentConsent && consentButton(recentConsent, "text-button")}
+        </div>
+      )}
+      {dialog?.kind !== "detail" && <Alert>{pdfRequest?.error}</Alert>}
       {!data && (error
         ? <button className="btn secondary" onClick={() => reload().catch((failure) => setError(failure.message))}>Coba lagi</button>
         : <p role="status">Memuat data penitipan…</p>)}
@@ -250,13 +325,25 @@ export default function Boarding({ request, pets }) {
           <div className="boarding-columns">
             <CageMap cages={data.cages} current={current} today={data.today}
               choose={focusForm} show={show} adjust={adjust} busy={capacityBusy} />
-            <CheckInForm pets={availablePets} cages={availableCages} cageId={selectedCage}
+            <CheckInForm pets={pets} occupied={petsInBoarding} patientsReady={patientsReady}
+              patient={patient} choosePatient={setPatientId} newPatient={newPatient}
+              cages={availableCages} cageId={selectedCage}
               chooseCage={setCage} today={data.today} rates={data.rates}
-              onSave={(body) => mutate("/boarding/stays", body, "Check-in penitipan tersimpan.")} />
+              onSave={saveCheckIn} />
             <StayTable active={active} finished={finished} today={data.today} show={show}
               checkout={(stay) => setDialog({ kind: "checkout", stay })} />
           </div>
         </>
+      )}
+      {dialog?.kind === "patient" && (
+        <Dialog title="Tambah Pasien Baru" close={close}>
+          <PatientForm owners={owners} initialName={dialog.name} initialOwnerId={dialog.ownerId} close={close}
+            onSave={async (body) => {
+              setPatientId(await registerPatient(body));
+              setNotice("Pasien terdaftar. Lanjutkan check-in penitipan.");
+              close();
+            }} />
+        </Dialog>
       )}
       {dialog?.kind === "sanitation" && (
         <Dialog title="Log Sanitasi" close={close}>
@@ -284,9 +371,17 @@ export default function Boarding({ request, pets }) {
               <div><dt>Rencana keluar</dt><dd>{showDate(dialog.stay.plannedEnd)}</dd></div>
               {dialog.stay.actualEnd && <div><dt>Tanggal keluar</dt><dd>{showDate(dialog.stay.actualEnd)}</dd></div>}
               <div><dt>Status preventif</dt><dd>{preventiveStatus(dialog.stay)}</dd></div>
-              <div><dt>Pakan</dt><dd>{dialog.stay.food === "klinik" ? "Pakan klinik" : "Pakan sendiri"}</dd></div>
+              {dialog.stay.weight != null && <div><dt>Berat badan</dt><dd>{decimal(dialog.stay.weight, 2)} kg</dd></div>}
+              {dialog.stay.condition && <div><dt>Kondisi hewan</dt><dd>{dialog.stay.condition}</dd></div>}
+              <div><dt>Pakan</dt><dd>{foodLabel(dialog.stay.food) || "Belum tercatat"}</dd></div>
             </dl>
           </div>
+          {dialog.stay.hasConsent && (
+            <>
+              <Alert>{pdfRequest?.id === dialog.stay.id && pdfRequest.error}</Alert>
+              <div className="dialog-actions">{consentButton(dialog.stay.id, "btn secondary")}</div>
+            </>
+          )}
         </Dialog>
       )}
     </section>

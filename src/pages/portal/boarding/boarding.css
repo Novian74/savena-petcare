@@ -2,6 +2,7 @@
   --boarding-fill: #f4f8fc;
   --boarding-due: #87510c;
   --boarding-teal: #007488;
+  --boarding-available: #246747;
   display: grid;
   gap: 17px;
   container-type: inline-size;
@@ -32,6 +33,16 @@
   min-height: 42px;
   padding-inline: 14px;
 }
+.boarding .success-notice > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.boarding-download-note {
+  color: var(--slate);
+  font-size: 11px;
+  text-align: center;
+}
 .boarding .panel {
   border-radius: 14px;
   box-shadow: 0 3px 14px #153a6008;
@@ -39,7 +50,8 @@
 .boarding-occupancy,
 .boarding-cages,
 .boarding-checkin,
-.boarding-stays {
+.boarding-stays,
+.boarding-settings-panel {
   padding: clamp(13px, 2cqw, 21px);
 }
 .boarding :is(h2, .boarding-warning) {
@@ -103,7 +115,7 @@
 }
 .boarding-status.occupied { color: var(--boarding-teal); }
 .boarding-status.due { color: var(--boarding-due); }
-.boarding-status.available { color: var(--slate); }
+.boarding-status.available { color: var(--boarding-available); }
 .boarding-status.available i {
   border: 1px solid currentColor;
   background: transparent;
@@ -152,12 +164,21 @@
   box-shadow: 0 2px 8px #123a5520;
 }
 .boarding-cage.available {
-  background: #f5fbfc;
-  border-color: #c5e6ec;
+  background: #e5f5eb;
+  border-color: #9fceb0;
+}
+.boarding-cage.occupied {
+  background: #164d72;
+  border-color: #164d72;
+  color: #fff;
+}
+.boarding-cage.occupied :is(.boarding-status, svg, small) {
+  color: #c5ebfb;
 }
 .boarding-cage.due {
-  border-left: 3px solid #edac48;
-  background: #fffaf2;
+  border-color: #d59c42;
+  border-left-width: 3px;
+  background: #ffedbf;
 }
 .boarding-cage-title,
 .boarding-cage-bottom {
@@ -172,6 +193,9 @@
 }
 .boarding-cage-title svg {
   color: var(--cyan-text);
+}
+.boarding-cage.available .boarding-cage-title svg {
+  color: var(--boarding-available);
 }
 .boarding-cage.due .boarding-cage-title svg {
   color: var(--boarding-due);
@@ -225,7 +249,15 @@
   max-width: 100%;
 }
 .boarding-table-controls .search-box input {
-  width: 162px;
+  width: 178px;
+}
+.boarding-table-actions {
+  gap: 7px;
+  max-width: 100%;
+}
+.portal .boarding-table-actions .btn {
+  min-height: 38px;
+  padding-inline: 9px;
 }
 .boarding-stays table {
   min-width: 490px;
@@ -268,6 +300,66 @@
 .boarding-checkin .field :is(select, input) {
   padding-inline: 8px;
   font-size: 12px;
+}
+.boarding-patient-picker .text-button {
+  font-size: 11px;
+}
+.boarding-patient-search {
+  position: relative;
+}
+.boarding-patient-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  color: var(--slate);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.boarding-checkin .boarding-patient-search input {
+  width: 100%;
+  padding-left: 30px;
+}
+.boarding-patient-options {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 245px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 8px 22px #153a6026;
+  list-style: none;
+}
+.boarding-patient-options li {
+  display: grid;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  color: var(--navy);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.boarding-patient-options li:is(:hover, [aria-selected="true"]) {
+  background: #e4f3fb;
+}
+.boarding-patient-options small,
+.boarding-patient-picker > small {
+  color: var(--slate);
+}
+.boarding-patient-options .boarding-patient-create {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--cyan-text);
+}
+.boarding-settings-panel {
+  width: min(100%, 680px);
+}
+.boarding-settings-panel h2 {
+  margin-bottom: 16px;
 }
 .boarding-dates .field {
   align-content: end;
@@ -374,6 +466,7 @@
   .boarding-cage-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .boarding-table-actions,
   .boarding-table-controls .search-box {
     width: 100%;
   }

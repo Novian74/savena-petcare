@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import Joi from 'joi'
 import { boardingDays, boardingRates, clinicDate } from '../clinic.js'
+import { createBoardingConsent } from './boarding-consent.js'
 
 const room = 'Ruang Titip Sehat'
 const cageCode = (number) => `K-${String(number).padStart(2, '0')}`
 const today = () => clinicDate.format(new Date())
 const key = Joi.string().trim().max(90).required()
 const preventive = Joi.valid('Sudah', 'Belum').required()
+const dailyRate = Joi.number().integer().min(0).max(999_999_999).required()
 
 export async function seedBoarding(tx) {
   const { rows: [existing] } = await tx.query(
@@ -69,6 +71,8 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
   const checkIn = Joi.object({
     petId: key, cageId: key, start: date.required(), plannedEnd: date.required(),
     vaccine: preventive, deworming: preventive, food: Joi.valid('sendiri', 'klinik').required(),
+    weight: Joi.number().min(0.01).max(999).precision(2).allow(''),
+    condition: Joi.string().trim().max(500).allow(''),
     accepted: Joi.boolean().valid(true).required(),
   })
 
@@ -84,9 +88,11 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
           t.tanggal_masuk::text AS start, t.tgl_keluar_rencana::text AS "plannedEnd",
           t.tgl_keluar_aktual::text AS "actualEnd", t.durasi_hari AS days,
           t.status_vaksin AS vaccine, t.status_cacing AS deworming,
+          t.data_persetujuan IS NOT NULL AS "hasConsent",
+          t.bb_kg::float AS weight, t.kondisi_hewan AS condition,
           CASE lower(t.opsi_pakan) WHEN 'klinik' THEN 'klinik' WHEN 'bawa sendiri' THEN 'sendiri'
             ELSE t.opsi_pakan END AS food,
-          t.biaya_pakan_harian::float AS "foodRate"
+          t.biaya_pakan_harian::float AS "foodRate", t.tarif_kandang_harian::float AS "roomRate"
         FROM savena.persetujuan_penitipan t JOIN savena.ref_kandang k USING (nomor_kandang)
         JOIN savena.hewan h USING (id_hewan) JOIN savena.pemilik p USING (id_pemilik)
         WHERE k.ruangan IN ($1, 'Penitipan')
@@ -102,8 +108,36 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
     res.json({ cages: cages.rows, stays: stays.rows, sanitation: sanitation.rows, today: today(), rates })
   })
 
+  api.get('/boarding/settings', async (_req, res) => {
+    res.json(await readRates(db))
+  })
+
+  api.put('/boarding/settings', validate(Joi.object({ room: dailyRate, clinicFood: dailyRate })), async (req, res) => {
+    const rates = req.input
+    await db.query(`
+      INSERT INTO savena.konfigurasi_klinik (kunci, nilai)
+      VALUES ('tarif_titip_harian', $1), ('biaya_pakan_klinik_harian', $2)
+      ON CONFLICT (kunci) DO UPDATE SET nilai = EXCLUDED.nilai
+    `, [String(rates.room), String(rates.clinicFood)])
+    res.json(rates)
+  })
+
+  api.get('/boarding/stays/:id/consent.pdf', async (req, res) => {
+    const { rows: [stay] } = await db.query(`
+      SELECT t.nomor_kandang AS "cageId", t.tanggal_masuk::text AS start,
+        t.tgl_keluar_rencana::text AS "plannedEnd", t.status_vaksin AS vaccine,
+        t.status_cacing AS deworming, t.bb_kg::float AS weight, t.kondisi_hewan AS condition,
+        t.data_persetujuan AS "consentProfile"
+      FROM savena.persetujuan_penitipan t JOIN savena.ref_kandang k USING (nomor_kandang)
+      WHERE t.id_penitipan = $1 AND k.ruangan IN ($2, 'Penitipan') AND t.data_persetujuan IS NOT NULL
+    `, [req.params.id, room])
+    if (!stay) throw httpError(404, 'Formulir persetujuan penitipan tidak ditemukan.')
+    const file = await createBoardingConsent(stay)
+    res.attachment('savena-persetujuan-penitipan.pdf').send(file)
+  })
+
   api.post('/boarding/stays', validate(checkIn), async (req, res) => {
-    const { petId, cageId, start, plannedEnd, vaccine, deworming, food } = req.input
+    const { petId, cageId, start, plannedEnd, vaccine, deworming, food, weight, condition } = req.input
     if (start > today() || plannedEnd < start) throw httpError(400, 'Periksa tanggal masuk dan rencana keluar.')
     const stayId = `INAP-${randomUUID()}`
     await db.transaction(async (tx) => {
@@ -120,14 +154,22 @@ export function registerBoarding(api, db, { date, validate, httpError }) {
       if (occupied) {
         throw httpError(409, occupied.nomor_kandang === cageId ? 'Kandang ini sudah terisi.' : 'Hewan ini masih dalam penitipan.')
       }
-      const foodRate = food === 'klinik' ? (await readRates(tx)).clinicFood : 0
-      await tx.query(`
+      const rates = await readRates(tx)
+      const foodRate = food === 'klinik' ? rates.clinicFood : 0
+      const { rows: [stay] } = await tx.query(`
         INSERT INTO savena.persetujuan_penitipan
           (id_penitipan, id_hewan, nomor_kandang, tanggal_masuk, tgl_keluar_rencana,
-           durasi_hari, status_vaksin, status_cacing, opsi_pakan, biaya_pakan_harian, status_pengambilan)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'Menginap')
+           durasi_hari, status_vaksin, status_cacing, opsi_pakan, biaya_pakan_harian,
+           bb_kg, kondisi_hewan, tarif_kandang_harian, status_pengambilan, data_persetujuan)
+        SELECT $1,h.id_hewan,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'Menginap',
+          jsonb_build_object('pet', h.nama_hewan, 'species', h.spesies, 'breed', h.ras,
+            'sex', h.jenis_kelamin, 'birth', h.tanggal_lahir_perkiraan, 'owner', p.nama_pemilik,
+            'address', p.alamat, 'phone', p.no_hp)
+        FROM savena.hewan h JOIN savena.pemilik p USING (id_pemilik)
+        WHERE h.id_hewan = $2 RETURNING id_penitipan
       `, [stayId, petId, cageId, start, plannedEnd, boardingDays(start, plannedEnd),
-        vaccine, deworming, food, foodRate])
+        vaccine, deworming, food, foodRate, weight || null, condition || null, rates.room])
+      if (!stay) throw httpError(404, 'Pasien tidak ditemukan.')
     })
     res.status(201).json({ id: stayId })
   })

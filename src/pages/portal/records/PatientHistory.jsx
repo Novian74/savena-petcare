@@ -11,7 +11,7 @@ export function patientHistoryPath(id) {
   return `/dokter/pasien/${encodeURIComponent(id)}/rekam-medis`;
 }
 
-export default function PatientHistory({ pet, visits, doctor, onSave }) {
+export default function PatientHistory({ pet, visits, services, doctor, onSave }) {
   const [addingVisit, setAddingVisit] = useState(false);
   const heading = useRef(null);
   const savingVisit = useRef(false);
@@ -106,6 +106,7 @@ export default function PatientHistory({ pet, visits, doctor, onSave }) {
           <VisitForm
             pet={pet}
             doctor={doctor}
+            services={services}
             close={closeVisit}
             onSave={saveVisit}
           />

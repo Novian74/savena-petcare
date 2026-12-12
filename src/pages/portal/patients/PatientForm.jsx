@@ -1,8 +1,8 @@
 import { useState } from "react";
 import SaveForm from "../components/SaveForm";
 
-export default function PatientForm({ patient, owners, onSave, onRemove, close }) {
-  const [ownerMode, setOwnerMode] = useState(patient ? "existing" : "new");
+export default function PatientForm({ patient, owners, initialName, initialOwnerId, onSave, onRemove, close }) {
+  const [ownerMode, setOwnerMode] = useState(patient || initialOwnerId ? "existing" : "new");
   const editingOwner = ownerMode === "edit";
   return (
     <SaveForm
@@ -21,7 +21,7 @@ export default function PatientForm({ patient, owners, onSave, onRemove, close }
             Nama hewan
             <input
               name="name"
-              defaultValue={patient?.name}
+              defaultValue={patient?.name ?? initialName}
               required
               maxLength={80}
             />
@@ -89,7 +89,7 @@ export default function PatientForm({ patient, owners, onSave, onRemove, close }
         ) : (
           <label className="field">
             Pilih pemilik
-            <select name="ownerId" required defaultValue={patient?.ownerId || ""}>
+            <select name="ownerId" required defaultValue={patient?.ownerId || initialOwnerId || ""}>
               <option value="" disabled>
                 Pilih pemilik terdaftar
               </option>

@@ -204,9 +204,7 @@ export default function Dashboard({ data, open, call, calling, seeRecords }) {
   );
   const diagnoses = countsBy(records, "category");
   const firstSpecies = countsBy(pets, "species").slice(0, 3);
-  const followUp = records.filter(
-    (record) => record.type === "Kontrol / Booster",
-  ).length;
+  const followUp = records.filter((record) => record.followUp).length;
   const average = (key) => {
     const values = records.map((visit) => visit[key]).filter(Number.isFinite);
     return values.length

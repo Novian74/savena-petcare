@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ClipboardPlus } from "lucide-react";
 import { boardingDays } from "../../../../clinic.js";
 import { Alert } from "../../../shared/common";
+import PatientPicker from "./PatientPicker";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency", currency: "IDR", maximumFractionDigits: 0,
@@ -20,7 +21,10 @@ function PreventiveChoice({ title, name }) {
   );
 }
 
-export default function CheckInForm({ pets, cages, cageId, chooseCage, today, rates, onSave }) {
+export default function CheckInForm({
+  pets, occupied, patientsReady, patient, choosePatient, newPatient,
+  cages, cageId, chooseCage, today, rates, onSave,
+}) {
   const [start, setStart] = useState(today);
   const [plannedEnd, setPlannedEnd] = useState(() =>
     new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10),
@@ -34,13 +38,14 @@ export default function CheckInForm({ pets, cages, cageId, chooseCage, today, ra
 
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !patient) return;
     setBusy(true);
     setError("");
     const form = event.currentTarget;
     try {
       const body = Object.fromEntries(new FormData(form));
-      await onSave({ ...body, accepted: body.accepted === "on" });
+      await onSave({ ...body, petId: patient.id, accepted: body.accepted === "on" });
+      choosePatient("");
       form.reset();
       setFood("sendiri");
     } catch (failure) {
@@ -54,13 +59,8 @@ export default function CheckInForm({ pets, cages, cageId, chooseCage, today, ra
     <section className="panel boarding-checkin" aria-labelledby="boarding-checkin-title">
       <h2 id="boarding-checkin-title"><ClipboardPlus size={19} /> Check-In Penitipan Baru</h2>
       <form className="clinic-form" onSubmit={submit}>
-        <label className="field">
-          Pasien (Hewan / Pemilik)
-          <select id="boarding-patient" name="petId" required defaultValue="">
-            <option value="" disabled>{pets.length ? "Pilih pasien terdaftar…" : "Tidak ada pasien yang tersedia"}</option>
-            {pets.map((pet) => <option key={pet.id} value={pet.id}>{pet.name} · {pet.owner}</option>)}
-          </select>
-        </label>
+        <PatientPicker pets={pets} occupied={occupied} patient={patient} onSelect={choosePatient}
+          onCreate={newPatient} disabled={busy || !patientsReady} />
         <label className="field">
           <span className="boarding-label-row">Nomor Kandang <small>{cages.length} tersedia</small></span>
           <select name="cageId" required value={cageId} onChange={(event) => chooseCage(event.target.value)}>
@@ -89,6 +89,15 @@ export default function CheckInForm({ pets, cages, cageId, chooseCage, today, ra
           <PreventiveChoice title="Status Vaksin" name="vaccine" />
           <PreventiveChoice title="Obat Cacing" name="deworming" />
         </div>
+        <label className="field">
+          Berat badan (kg, opsional)
+          <input name="weight" type="number" min="0.01" max="999" step="0.01" inputMode="decimal" />
+        </label>
+        <label className="field">
+          Kondisi hewan (opsional)
+          <textarea name="condition" rows={2} maxLength={500}
+            placeholder="Kondisi umum, kutu, birahi, kehamilan, atau perilaku" />
+        </label>
         <fieldset className="boarding-choice boarding-food">
           <legend>Opsi Pakan Harian</legend>
           <label>
@@ -111,9 +120,10 @@ export default function CheckInForm({ pets, cages, cageId, chooseCage, today, ra
           <strong>{estimate}</strong>
         </div>
         <Alert>{error}</Alert>
-        <button className="btn primary" type="submit" disabled={busy || !pets.length || !cages.length || !(days >= 0)}>
+        <button className="btn primary" type="submit" disabled={busy || !patient || !cages.length || !(days >= 0)}>
           {busy ? "Menyimpan…" : "Simpan Check-In Penitipan"}
         </button>
+        <p className="boarding-download-note">PDF persetujuan diunduh setelah check-in tersimpan.</p>
       </form>
     </section>
   );

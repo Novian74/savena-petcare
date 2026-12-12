@@ -13,6 +13,7 @@ import {
   Tooltip,
 } from "chart.js";
 import { Bar, Doughnut } from "react-chartjs-2";
+import { downloadCsv } from "../../../shared/csv";
 
 Chart.register(
   ArcElement,
@@ -29,13 +30,6 @@ Chart.register(
 );
 
 export const palette = ["#0c365f", "#00a9c8", "#2cb7ed", "#ed9d21", "#dc5268"];
-export const visitTypes = [
-  "Ambulator Medis",
-  "Kontrol / Booster",
-  "Grooming",
-  "Pakan Klinis",
-  "Penitipan",
-];
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
   month: "short",
@@ -72,7 +66,7 @@ export function VisitChart({ records, month }) {
   const follow = Array(buckets).fill(0);
   for (const visit of records) {
     const dayIndex = Math.floor((Number(visit.date.slice(8)) - 1) / 2);
-    const bucket = visit.type === "Kontrol / Booster" ? follow : first;
+    const bucket = visit.followUp ? follow : first;
     bucket[dayIndex]++;
   }
   const trend = first.map((n, index) => {
@@ -189,11 +183,6 @@ export function ServiceChart({ records }) {
 }
 
 export function exportRecords(records) {
-  const cell = (value) => {
-    const text = String(value ?? "");
-    const safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(text) ? `'${text}` : text;
-    return `"${safe.replaceAll('"', '""')}"`;
-  };
   const rows = [
     [
       "ID",
@@ -220,14 +209,5 @@ export function exportRecords(records) {
       visit.medication,
     ]),
   ];
-  const file = new Blob(
-    ["\uFEFF", rows.map((row) => row.map(cell).join(",")).join("\r\n")],
-    { type: "text/csv;charset=utf-8" },
-  );
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "savena-rekam-medis.csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadCsv("savena-rekam-medis.csv", rows);
 }

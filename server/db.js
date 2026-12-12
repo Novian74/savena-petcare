@@ -53,10 +53,10 @@ export async function openDatabase() {
         WHERE table_schema = 'savena' AND table_name IN (
           'pemilik', 'hewan', 'akun_dokter', 'ref_diagnosa', 'rekam_medis_ambulator',
           'antrian_demo', 'ref_kandang', 'persetujuan_penitipan', 'sanitasi_kandang',
-          'konfigurasi_klinik'
+          'konfigurasi_klinik', 'layanan_klinik'
         )
       `)
-      if (state.tables !== 10) throw new Error('Skema Savena di PostgreSQL belum lengkap.')
+      if (state.tables !== 11) throw new Error('Skema Savena di PostgreSQL belum lengkap.')
       return database
     }
 
@@ -65,11 +65,22 @@ export async function openDatabase() {
       const { rows: [state] } = await tx.query(`
         SELECT to_regnamespace('savena') AS schema, to_regclass('savena.antrian_demo') AS queue,
           to_regclass('savena.sanitasi_kandang') AS sanitation,
+          to_regclass('savena.layanan_klinik') AS services,
           EXISTS (
             SELECT 1 FROM information_schema.columns
             WHERE table_schema = 'savena' AND table_name = 'rekam_medis_ambulator'
               AND column_name = 'diagnosa_catatan'
-          ) AS has_diagnosis_note
+          ) AS has_diagnosis_note,
+          (
+            SELECT count(*) = 4 FROM information_schema.columns
+            WHERE table_schema = 'savena' AND table_name = 'persetujuan_penitipan'
+              AND column_name IN ('bb_kg', 'kondisi_hewan', 'tarif_kandang_harian', 'data_persetujuan')
+          ) AS has_boarding_intake,
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'savena' AND table_name = 'rekam_medis_ambulator'
+              AND column_name = 'id_layanan'
+          ) AS has_record_service
       `)
       if (state.queue) {
         if (!state.has_diagnosis_note) {
@@ -89,9 +100,12 @@ export async function openDatabase() {
         await tx.exec(await readFile(new URL('../db/queue.sql', import.meta.url), 'utf8'))
         if (!state.schema && seedFixtures) await seedDemo(tx)
       }
-      if (!state.sanitation) {
+      if (!state.sanitation || !state.has_boarding_intake) {
         await tx.exec(await readFile(new URL('../db/boarding.sql', import.meta.url), 'utf8'))
-        if (seedFixtures) await seedBoarding(tx)
+        if (!state.sanitation && seedFixtures) await seedBoarding(tx)
+      }
+      if (!state.services || !state.has_record_service) {
+        await tx.exec(await readFile(new URL('../db/settings.sql', import.meta.url), 'utf8'))
       }
     })
   } catch (error) {

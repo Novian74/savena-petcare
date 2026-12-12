@@ -1,6 +1,6 @@
 import SaveForm from "./SaveForm";
 import { clinicDate } from "../../../../clinic.js";
-import { decimal, showDate, visitTypes } from "../dashboard/analytics";
+import { decimal, showDate } from "../dashboard/analytics";
 
 function PetSelect({ pets, preselected, locked = false }) {
   const selected = pets.find((pet) => pet.id === preselected);
@@ -58,7 +58,22 @@ export function VitalFields({ required = false, visit }) {
   );
 }
 
-export function RecordForm({ pets, diagnoses, options, onSave, close }) {
+export function VisitTypeField({ services, previousType }) {
+  const previousIsActive = services.some(({ name }) => name === previousType);
+  const standard = services.find(({ id }) => id === "ambulator") ?? services[0];
+  return (
+    <label className="field">
+      Jenis kunjungan
+      <select name="type" required defaultValue={previousType || standard?.name || ""}>
+        {!previousType && !standard && <option value="" disabled>Belum ada layanan aktif</option>}
+        {previousType && !previousIsActive && <option value={previousType}>{previousType} (riwayat)</option>}
+        {services.map(({ id, name }) => <option value={name} key={id}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function RecordForm({ pets, diagnoses, services, options, onSave, close }) {
   const queue = options.queue;
   const visit = options.record;
   const freeTextDiagnosis = visit && !visit.diagnosisId;
@@ -89,14 +104,7 @@ export function RecordForm({ pets, diagnoses, options, onSave, close }) {
             defaultValue={visit?.date || options.date || clinicDate.format(new Date())}
           />
         </label>
-        <label className="field">
-          Jenis kunjungan
-          <select name="type" defaultValue={visit?.type || visitTypes[0]}>
-            {visitTypes.map((type) => (
-              <option key={type}>{type}</option>
-            ))}
-          </select>
-        </label>
+        <VisitTypeField services={services} previousType={visit?.type} />
         <VitalFields required={!freeTextDiagnosis} visit={visit} />
       </div>
       <label className="field">

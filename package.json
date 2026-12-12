@@ -21,6 +21,7 @@
     "joi": "^18.0.1",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.577.0",
+    "pdf-lib": "^1.17.1",
     "pg": "^8.16.0",
     "react": "^19.2.0",
     "react-chartjs-2": "^5.3.0",

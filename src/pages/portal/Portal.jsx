@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowLeft, BarChart3, BedDouble, Menu, PawPrint, ShieldCheck,
+  ArrowLeft, BarChart3, BedDouble, Menu, PawPrint, Settings, ShieldCheck,
 } from "lucide-react";
 import { Alert, api, Brand, Dialog } from "../../shared/common";
 import Boarding from "./boarding/Boarding";
+import BoardingSettings from "./boarding/BoardingSettings";
 import Login from "./components/Login";
 import { QueueForm, RecordDetail, RecordForm } from "./components/ClinicForms";
 import Dashboard from "./dashboard/Dashboard";
@@ -12,6 +13,7 @@ import SaveForm from "./components/SaveForm";
 import Patients from "./patients/Patients";
 import PatientForm from "./patients/PatientForm";
 import PatientHistory, { patientHistoryPath } from "./records/PatientHistory";
+import ClinicSettings from "./settings/ClinicSettings";
 import "./portal.css";
 
 const loginKey = "savena-doctor-session";
@@ -44,6 +46,9 @@ function DoctorWorkspace({ session, endSession }) {
   const sectionPath = location.pathname.toLowerCase().replace(/\/$/, "");
   const isPatients = sectionPath === "/dokter/pasien";
   const isBoarding = sectionPath === "/dokter/penitipan";
+  const isSettings = sectionPath === "/dokter/pengaturan";
+  const isClinicBoardingSettings = sectionPath === "/dokter/pengaturan/penitipan";
+  const isBoardingSettings = isClinicBoardingSettings || sectionPath === "/dokter/penitipan/pengaturan";
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -83,6 +88,31 @@ function DoctorWorkspace({ session, endSession }) {
     setNotice(message);
     setError("");
     await refresh().catch((failure) => setError(failure.message));
+  }
+
+  async function registerBoardingPatient(body) {
+    const pet = await request("/patients", { body });
+    setData((current) => ({
+      ...current,
+      pets: [...current.pets, pet].sort((a, b) => a.name.localeCompare(b.name, "id")),
+      owners: current.owners.some(({ id }) => id === pet.ownerId) ? current.owners
+        : [...current.owners, { id: pet.ownerId, name: pet.owner }]
+          .sort((a, b) => a.name.localeCompare(b.name, "id")),
+    }));
+    return pet.id;
+  }
+
+  function reloadClinic() {
+    setError("");
+    refresh().catch((failure) => setError(failure.message));
+  }
+
+  function updateServices(service, removed) {
+    setData((current) => ({
+      ...current,
+      services: [...current.services.filter(({ id }) => id !== service.id), ...(removed ? [] : [service])]
+        .sort((a, b) => a.name.localeCompare(b.name, "id")),
+    }));
   }
 
   async function call(id) {
@@ -144,6 +174,9 @@ function DoctorWorkspace({ session, endSession }) {
           <NavLink to="/dokter/penitipan" onClick={() => setMenu(false)}>
             <BedDouble size={19} /> Penitipan Hewan
           </NavLink>
+          <NavLink to="/dokter/pengaturan" onClick={() => setMenu(false)}>
+            <Settings size={19} /> Pengaturan
+          </NavLink>
         </nav>
         <div className="sidebar-profile">
           <DoctorAvatar user={session.user} />
@@ -164,10 +197,21 @@ function DoctorWorkspace({ session, endSession }) {
             <ArrowLeft size={17} /> Kembali ke Beranda Publik
           </Link>
         </header>
-        {isBoarding ? (
+        {isSettings ? (
+          <main className="portal-main">
+            <ClinicSettings services={data?.services} error={error} reload={reloadClinic}
+              request={request} onChange={updateServices} />
+          </main>
+        ) : isBoardingSettings ? (
+          <main className="portal-main"><BoardingSettings request={request} fromSettings={isClinicBoardingSettings} /></main>
+        ) : isBoarding ? (
           <main className="portal-main">
             <Alert>{error}</Alert>
-            <Boarding request={request} pets={data?.pets || []} />
+            {!data && error && (
+              <button className="btn secondary" onClick={reloadClinic}>Muat ulang data pasien</button>
+            )}
+            <Boarding request={request} pets={data?.pets || []} owners={data?.owners || []}
+              patientsReady={hasData} registerPatient={registerBoardingPatient} />
           </main>
         ) : (
           <main className="portal-main">
@@ -185,10 +229,7 @@ function DoctorWorkspace({ session, endSession }) {
             {!data && error && (
               <button
                 className="btn secondary"
-                onClick={() => {
-                  setError("");
-                  refresh().catch((failure) => setError(failure.message));
-                }}
+                onClick={reloadClinic}
               >
                 Coba lagi
               </button>
@@ -204,6 +245,7 @@ function DoctorWorkspace({ session, endSession }) {
                 key={patientId}
                 pet={data.pets.find((pet) => pet.id === patientId)}
                 visits={data.records.filter((visit) => visit.petId === patientId)}
+                services={data.services}
                 doctor={session.user}
                 onSave={(body) => save("/records", body, "Kunjungan tersimpan.")}
               />
@@ -261,6 +303,7 @@ function DoctorWorkspace({ session, endSession }) {
           <RecordForm
             pets={data.pets}
             diagnoses={data.diagnoses}
+            services={data.services}
             options={modal}
             close={close}
             onSave={(body) => save(

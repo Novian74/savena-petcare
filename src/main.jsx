@@ -18,7 +18,11 @@ function App() {
   useEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: "instant" });
     const sectionPath = pathname.replace(/\/$/, "").toLowerCase();
-    document.title = sectionPath === "/dokter/penitipan"
+    document.title = ["/dokter/penitipan/pengaturan", "/dokter/pengaturan/penitipan"].includes(sectionPath)
+      ? "Pengaturan Penitipan · SAVENA Petcare"
+      : sectionPath === "/dokter/pengaturan"
+      ? "Pengaturan · SAVENA Petcare"
+      : sectionPath === "/dokter/penitipan"
       ? "Penitipan Hewan · SAVENA Petcare"
       : sectionPath.startsWith("/dokter")
       ? "Portal Dokter · SAVENA Petcare"
@@ -32,6 +36,9 @@ function App() {
         <Route path="/dokter/pasien" element={<Portal />} />
         <Route path="/dokter/pasien/:patientId/rekam-medis" element={<Portal />} />
         <Route path="/dokter/penitipan" element={<Portal />} />
+        <Route path="/dokter/penitipan/pengaturan" element={<Portal />} />
+        <Route path="/dokter/pengaturan" element={<Portal />} />
+        <Route path="/dokter/pengaturan/penitipan" element={<Portal />} />
         <Route
           path="*"
           element={

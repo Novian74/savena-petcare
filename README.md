@@ -15,6 +15,8 @@ Halaman publik memperkenalkan layanan pemeriksaan dan pengobatan hewan, grooming
 | **Ringkasan Klinik** | Melihat tren kunjungan, distribusi diagnosis, dan proporsi layanan. Filter tersedia menurut bulan dan spesies, dengan opsi ekspor rekap ke CSV. |
 | **Data Pasien & Pemilik** | Mendaftarkan hewan bersama pemilik baru atau menggunakan profil pemilik yang sudah terdaftar. Pasien bisa dicari lewat nama, ID, atau nomor telepon pemilik dan difilter menurut spesies atau status kunjungan. |
 | **Antrean dan Rekam Medis** | Mendaftarkan pasien ke antrean, memanggil pasien ke ruang periksa, serta mencatat keluhan, diagnosis, dan tindakan. Riwayat pemeriksaan bisa dibuka dari profil pasien. |
+| **Penitipan Hewan** | Mencari atau mendaftarkan pasien saat check-in, lalu mengunduh PDF persetujuan terisi. PDF diunduh otomatis setelah check-in tersimpan dan bisa diunduh lagi dari detail penitipan. Lihat status kandang, ekspor CSV daftar penitipan, dan atur tarif harian melalui Pengaturan Penitipan. |
+| **Pengaturan** | Tambah, edit, dan hapus layanan dari daftar aktif. Kategori, harga, satuan, dan keterangan dapat diatur per layanan. Tarif kandang dan pakan tersedia di Tarif Penitipan. |
 
 ## Teknologi
 
@@ -60,3 +62,7 @@ Lihat [contoh konfigurasi](.env.example) untuk pengaturan lokal. Untuk menjalank
 ## Deploy di Vercel
 
 Impor repo dengan preset Vite dari direktori root. [Konfigurasi Vercel](vercel.json) menyajikan hasil build React dan mengarahkan `/api` ke Express. Untuk mengaktifkan Portal Dokter, atur `DATABASE_URL` dan `JWT_SECRET` sebagai environment variable server di Production, lalu deploy. Gunakan kunci sesi Production yang berbeda dari pengembangan lokal.
+
+Untuk pembaruan Penitipan pada PostgreSQL/Neon yang sudah ada, jalankan [migrasi boarding](db/boarding.sql) sebelum deploy. PGlite menerapkannya saat server lokal dimulai.
+
+Sebelum deploy menu Pengaturan, jalankan [migrasi pengaturan](db/settings.sql) di PostgreSQL/Neon. PGlite menerapkannya saat server lokal dimulai.

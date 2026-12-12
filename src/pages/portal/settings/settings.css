@@ -1,0 +1,65 @@
+.clinic-settings {
+  display: grid;
+  gap: 17px;
+}
+.clinic-settings .dashboard-heading {
+  margin: 0;
+}
+.settings-panel {
+  min-width: 0;
+  padding: clamp(13px, 2vw, 21px);
+}
+.settings-panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px 16px;
+  margin-bottom: 13px;
+}
+.settings-panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.settings-service-table {
+  min-width: 530px;
+}
+.settings-service-table td {
+  max-width: 255px;
+  overflow-wrap: anywhere;
+}
+.settings-service-table td small,
+.settings-boarding-link small {
+  display: block;
+  margin-top: 3px;
+  color: var(--slate);
+}
+.settings-service-actions {
+  gap: 6px;
+}
+.portal .settings-service-actions .btn {
+  min-height: 34px;
+  padding-inline: 9px;
+  font-size: 12px;
+}
+.portal .settings-service-actions .settings-remove {
+  color: #a12b3a;
+}
+.settings-boarding-link {
+  display: flex;
+  width: min(100%, 440px);
+  align-items: center;
+  gap: 11px;
+  padding: 13px 17px;
+  color: var(--navy);
+}
+.settings-boarding-link svg {
+  flex-shrink: 0;
+  color: var(--cyan-text);
+}
+.settings-boarding-link svg:last-child {
+  margin-left: auto;
+}
+.settings-boarding-link:hover {
+  border-color: #90c5d3;
+}
