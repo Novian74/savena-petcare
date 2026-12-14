@@ -5,6 +5,7 @@ import Joi from 'joi'
 import jwt from 'jsonwebtoken'
 import { clinic, doctorInitials, hoursSummary, hoursToday } from '../clinic.js'
 import { registerBoarding } from './boarding.js'
+import { createAmbulatorPdf } from './ambulator.js'
 import { findActiveService, listServices, registerServices } from './services.js'
 
 const text = (length) => Joi.string().trim().max(length)
@@ -179,6 +180,15 @@ export function createApi(db) {
       listServices(db),
     ])
     res.json({ pets: pets.rows, owners: owners.rows, records: records.rows, queue: queue.rows, diagnoses: diagnoses.rows, services })
+  })
+
+  api.get('/patients/:id/ambulator.pdf', async (req, res) => {
+    const { rows: [pet] } = await db.query(`${petsSQL} WHERE h.id_hewan = $1`, [req.params.id])
+    if (!pet) throw httpError(404, 'Pasien tidak ditemukan.')
+    const { rows: visits } = await db.query(`${recordsSQL}
+      WHERE k.id_hewan = $1 ORDER BY k.tanggal_kunjungan DESC, k.id_kunjungan DESC`, [pet.id])
+    const file = await createAmbulatorPdf(pet, visits)
+    res.attachment(`savena-ambulator-${pet.id}.pdf`).send(file)
   })
 
   async function savePatient(input, patientId, editing = false) {

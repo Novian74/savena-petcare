@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronDown, Plus } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Dialog, WhatsAppLink } from "../../../shared/common";
+import { Alert, Dialog, WhatsAppLink } from "../../../shared/common";
+import { downloadFile } from "../../../shared/download";
 import { decimal, showDate } from "../dashboard/analytics";
 import { petAge, PetAvatar } from "../patients/PatientProfile";
 import VisitForm from "./VisitForm";
@@ -11,11 +12,26 @@ export function patientHistoryPath(id) {
   return `/dokter/pasien/${encodeURIComponent(id)}/rekam-medis`;
 }
 
-export default function PatientHistory({ pet, visits, services, doctor, onSave }) {
+export default function PatientHistory({ pet, visits, services, doctor, onSave, request }) {
   const [addingVisit, setAddingVisit] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const heading = useRef(null);
   const savingVisit = useRef(false);
   useEffect(() => heading.current.focus({ preventScroll: true }), []);
+
+  async function exportHistory() {
+    setExporting(true);
+    setExportError("");
+    try {
+      const file = await request(`/patients/${encodeURIComponent(pet.id)}/ambulator.pdf`, { responseType: "pdf" });
+      downloadFile(`savena-ambulator-${pet.id}.pdf`, file);
+    } catch (error) {
+      setExportError([404, 422].includes(error.status) ? error.message : "PDF rekam medis gagal diunduh. Silakan coba lagi.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function closeVisit() {
     if (!savingVisit.current) setAddingVisit(false);
@@ -40,12 +56,18 @@ export default function PatientHistory({ pet, visits, services, doctor, onSave }
         <div>
           <h1 id="patient-history-title" ref={heading} tabIndex={-1}>Rekam Medis Hewan</h1>
           {pet && (
-            <button className="btn primary" onClick={() => setAddingVisit(true)}>
-              <Plus size={17} /> Tambah Kunjungan
-            </button>
+            <div className="history-actions">
+              <button type="button" className="btn secondary" disabled={exporting} onClick={exportHistory}>
+                <Download size={17} /> {exporting ? "Menyiapkan…" : "Ekspor PDF"}
+              </button>
+              <button type="button" className="btn primary" onClick={() => setAddingVisit(true)}>
+                <Plus size={17} /> Tambah Kunjungan
+              </button>
+            </div>
           )}
         </div>
       </header>
+      <Alert>{exportError}</Alert>
       {!pet ? <p className="panel empty">Pasien tidak ditemukan.</p> : (
         <>
           <section className="panel history-profile" aria-label="Identitas hewan dan pemilik">

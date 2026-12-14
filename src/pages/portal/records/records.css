@@ -18,6 +18,11 @@
   justify-content: space-between;
   gap: 10px;
 }
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .patient-history-header h1 {
   font-size: clamp(24px, 2.6vw, 36px);
   font-weight: 820;
@@ -163,6 +168,13 @@
   }
 }
 @media (max-width: 430px) {
+  .history-actions {
+    width: 100%;
+  }
+  .portal .history-actions .btn {
+    flex: 1 0 auto;
+    padding-inline: 8px;
+  }
   .history-profile {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

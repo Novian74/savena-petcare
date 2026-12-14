@@ -243,6 +243,7 @@ function DoctorWorkspace({ session, endSession }) {
             ) : patientId ? (
               <PatientHistory
                 key={patientId}
+                request={request}
                 pet={data.pets.find((pet) => pet.id === patientId)}
                 visits={data.records.filter((visit) => visit.petId === patientId)}
                 services={data.services}

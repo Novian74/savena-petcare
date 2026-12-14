@@ -1,45 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { ageAt, wrap } from './pdf-text.js'
 
 const firstTemplate = new URL('./templates/boarding/consent-page-1.pdf', import.meta.url)
 const secondTemplate = new URL('./templates/boarding/consent-page-2.pdf', import.meta.url)
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' })
 const weightFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
-
-function ageAtCheckIn(birth, checkIn) {
-  if (!birth || birth > checkIn) return ''
-  const [year, month, day] = checkIn.split('-').map(Number)
-  const [birthYear, birthMonth, birthDay] = birth.split('-').map(Number)
-  const months = Math.max(0, (year - birthYear) * 12 + month - birthMonth - Number(day < birthDay))
-  const years = Math.floor(months / 12)
-  const remaining = months % 12
-  return [years && `${years} tahun`, remaining && `${remaining} bulan`].filter(Boolean).join(' ')
-    || 'Kurang dari 1 bulan'
-}
-
-function wrap(text, font, size, width) {
-  const lines = []
-  let line = ''
-  const fits = (value) => font.widthOfTextAtSize(value, size) <= width
-  for (const word of text.split(' ')) {
-    const next = line ? `${line} ${word}` : word
-    if (fits(next)) {
-      line = next
-      continue
-    }
-    if (line) lines.push(line)
-    line = ''
-    for (const character of word) {
-      if (!fits(line + character)) {
-        lines.push(line)
-        line = ''
-      }
-      line += character
-    }
-  }
-  if (line) lines.push(line)
-  return lines
-}
 
 export async function createBoardingConsent(stay) {
   const templates = await Promise.all([firstTemplate, secondTemplate].map(async (path) =>
@@ -59,7 +25,7 @@ export async function createBoardingConsent(stay) {
     (letter) => characters.has(letter.codePointAt(0)) ? letter : '?',
   ).join('')
   const { pet, species, breed, sex, birth, owner, address, phone } = stay.consentProfile
-  const age = ageAtCheckIn(birth, stay.start)
+  const age = ageAt(birth, stay.start)
   const profile = [species, breed, sex, age].map((value) => value || '—').join(' / ')
   const fields = [
     ['Nama hewan', pet, 201, 2],
