@@ -179,7 +179,11 @@ export function createApi(db) {
       db.query('SELECT id_diagnosa AS id, nama_baku AS name FROM savena.ref_diagnosa ORDER BY name'),
       listServices(db),
     ])
-    res.json({ pets: pets.rows, owners: owners.rows, records: records.rows, queue: queue.rows, diagnoses: diagnoses.rows, services })
+    res.json({
+      pets: pets.rows, owners: owners.rows, records: records.rows, queue: queue.rows,
+      diagnoses: diagnoses.rows, services,
+      reportPath: process.env.SAVENA_LOOKER_REPORT_PATH,
+    })
   })
 
   api.get('/patients/:id/ambulator.pdf', async (req, res) => {

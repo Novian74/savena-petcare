@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { clinicDate } from "../../../../clinic.js";
 import {
-  Activity, ArrowRight, BellRing, CalendarDays, CircleHelp, ClipboardPlus,
-  Download, Eye, FileText, PawPrint, Plus, Printer, RotateCcw, Stethoscope, TrendingUp,
+  Activity, ArrowRight, BellRing, CalendarDays, ChevronDown, CircleHelp, ClipboardPlus,
+  Download, ExternalLink, Eye, FileText, PawPrint, Plus, Printer, RotateCcw, Stethoscope, TrendingUp,
 } from "lucide-react";
 import { IconTile, WhatsAppLink } from "../../../shared/common";
 import { matches, SearchInput } from "../components/SearchInput";
@@ -15,6 +15,37 @@ const labels = {
   diperiksa: "Sedang diperiksa",
   selesai: "Selesai konsultasi",
 };
+
+function AnalyticsReport({ reportPath }) {
+  return (
+    <section className="panel analytics-report" aria-label="Laporan Looker Studio">
+      <details open>
+        <summary>
+          <ChevronDown size={18} aria-hidden="true" />
+          Laporan Analitik
+        </summary>
+        <div className="report-viewport">
+          <iframe
+            title="Dasbor Analitik Klinik Savena Petcare di Looker Studio"
+            src={`https://datastudio.google.com/embed/${reportPath}`}
+            width="600"
+            height="443"
+            allowFullScreen
+            sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          />
+        </div>
+      </details>
+      <a
+        className="text-button"
+        href={`https://datastudio.google.com/${reportPath}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Buka di tab baru <ExternalLink size={15} aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
 
 function RecordsTable({ rows, show }) {
   return (
@@ -259,6 +290,7 @@ export default function Dashboard({ data, open, call, calling, seeRecords }) {
   ];
   return (
     <>
+      {data.reportPath && <AnalyticsReport reportPath={data.reportPath} />}
       <div className="dashboard-heading">
         <div>
           <h1>Ringkasan Klinik</h1>
