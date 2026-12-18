@@ -2,7 +2,7 @@
 
 **Website klinik hewan dan portal dokter untuk Savena Petcare di Gedangan, Sidoarjo.**
 
-Sebelum berkunjung, pemilik hewan bisa mengenal layanan Savena, mengecek jam buka, dan menemukan lokasi serta kontak klinik. Di portal ambulator, dokter bisa mendaftarkan pasien, mengelola antrean, dan membuka riwayat pemeriksaan. Satu profil pemilik dapat terhubung ke beberapa hewan, masing-masing dengan catatan kunjungannya sendiri.
+Sebelum berkunjung, pemilik hewan bisa mengenal layanan Savena, mengecek jam buka, dan menemukan lokasi serta kontak klinik. Di portal dokter, dokter bisa mendaftarkan pasien, mengelola penitipan, dan membuka riwayat pemeriksaan. Satu profil pemilik dapat terhubung ke beberapa hewan, masing-masing dengan catatan kunjungannya sendiri.
 
 ## Untuk pemilik hewan
 
@@ -12,22 +12,22 @@ Halaman publik memperkenalkan layanan pemeriksaan dan pengobatan hewan, grooming
 
 | Area portal | Yang bisa dilakukan |
 | --- | --- |
-| **Ringkasan Klinik** | Melihat tren kunjungan, distribusi diagnosis, dan proporsi layanan. Filter tersedia menurut bulan dan spesies, dengan opsi ekspor rekap ke CSV. |
+| **Dashboard Analitik** | Menjelajahi laporan interaktif Looker Studio langsung di portal atau membukanya di tab baru. |
 | **Data Pasien & Pemilik** | Mendaftarkan hewan bersama pemilik baru atau menggunakan profil pemilik yang sudah terdaftar. Pasien bisa dicari lewat nama, ID, atau nomor telepon pemilik dan difilter menurut spesies atau status kunjungan. |
-| **Antrean dan Rekam Medis** | Mendaftarkan pasien ke antrean, memanggil pasien ke ruang periksa, serta mencatat keluhan, diagnosis, dan tindakan. Riwayat pemeriksaan bisa dibuka dari profil pasien. |
+| **Rekam Medis** | Membuka riwayat dari profil pasien, mencatat pemeriksaan, mengelola detail kunjungan, dan mengunduh PDF ambulator. |
 | **Penitipan Hewan** | Mencari atau mendaftarkan pasien saat check-in, lalu mengunduh PDF persetujuan terisi. PDF diunduh otomatis setelah check-in tersimpan dan bisa diunduh lagi dari detail penitipan. Lihat status kandang, ekspor CSV daftar penitipan, dan atur tarif harian melalui Pengaturan Penitipan. |
 | **Pengaturan** | Tambah, edit, dan hapus layanan dari daftar aktif. Kategori, harga, satuan, dan keterangan dapat diatur per layanan. Tarif kandang dan pakan tersedia di Tarif Penitipan. |
 
 ## Teknologi
 
-- **Antarmuka** menggunakan React, React Router, Vite, dan CSS. Grafik klinik dibuat dengan Chart.js.
+- **Antarmuka** menggunakan React, React Router, Vite, dan CSS. Dashboard menampilkan laporan interaktif Looker Studio.
 - **API** menggunakan Node.js dan Express, dengan Joi untuk validasi masukan dan JWT untuk sesi dokter.
 - **Penyimpanan** menggunakan skema PostgreSQL. PGlite menjalankan basis data secara lokal, sedangkan driver `pg` mendukung sambungan ke server PostgreSQL.
 
 ```text
 src/
   pages/landing/            Halaman publik dan resepsionis virtual
-  pages/portal/dashboard/   Ringkasan, antrean, dan log rekam medis
+  pages/portal/dashboard/   Laporan Looker Studio
   pages/portal/patients/    Daftar, profil, dan formulir pasien
   pages/portal/components/  Komponen dan formulir portal
   shared/                   Komponen bersama, akses API, dan gaya dasar
@@ -60,6 +60,8 @@ Setelah profil dokter tersedia di tabel `pemilik`, atur `SAVENA_DOCTOR_EMAIL` da
 Lihat [contoh konfigurasi](.env.example) untuk pengaturan lokal. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.
 
 ## Deploy di Vercel
+
+Untuk menampilkan laporan di Dashboard Analitik, isi `SAVENA_LOOKER_REPORT_PATH` di lingkungan server dengan bagian URL setelah `/embed/`. Contoh formatnya ada di [.env.example](.env.example). Atur izin akses laporan di Looker Studio.
 
 Impor repo dengan preset Vite dari direktori root. [Konfigurasi Vercel](vercel.json) menyajikan hasil build React dan mengarahkan `/api` ke Express. Untuk mengaktifkan Portal Dokter, atur `DATABASE_URL` dan `JWT_SECRET` sebagai environment variable server di Production, lalu deploy. Gunakan kunci sesi Production yang berbeda dari pengembangan lokal.
 
