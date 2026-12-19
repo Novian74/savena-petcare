@@ -1,0 +1,31 @@
+id_kunjungan,id_hewan,tanggal_kunjungan,jenis_kunjungan,bb_kg,suhu_c,anamnesa,diagnosa_teks,id_diagnosa,terapi_tindakan,terapi_obat,paraf_dokter,id_transaksi
+KJG-0014,PET-0174,2025-11-27,Baru,5.5 kg,38.1,Keluhan: ruam sejak 3 hari. Aktivitas berkurang.,alergi kulit,,Inj. Dexamethasone,Cetirizine; Salep Hidrokortison,drh Yuriska,TRX-20251127-001
+KJG-0028,PET-0110,2025-12-12,Sakit Baru,"5,7 kg",40.0,Klien melaporkan cdv sejak 3 hari. Tampak lemas.,distemper,,Rapid Test CDV; Infus Ringer Laktat,Antibiotik Sekunder,Drh. Yuriska N.,TRX-20251212-001
+KJG-0030,PET-0114,2025-12-15,Baru,2.9kg,"38,5 °C",Pemilik mengeluhkan muntah sejak 1 hari.,vomit,,Inj. Ondansetron,Sucralfate,Drh. Yuriska N.,TRX-20251215-004
+KJG-0060,PET-0077,2026-01-30,Baru,2.4 kg,"38,8 °C",Klien melaporkan nafsu makan turun sejak 4 hari. Aktivitas berkurang.,Anoreksia,,Inj. Vitamin B Complex; Inj. Metoclopramide,Appetite Stimulant; Nutriplus Gel,drh. Yuriska,TRX-20260130-002
+KJG-0074,PET-0155,2026-02-05,Sakit Baru,4.8 kg,"38,8 °C","Vaksinasi/cek rutin, kondisi umum sehat.",Vaksin,,Vaksinasi,,drh. Yuriska,TRX-20260205-003
+KJG-0090,PET-0103,2026-02-19,Sakit Baru,"5,1 kg",39.0,Klien melaporkan sembelit sejak 2 hari. Aktivitas berkurang.,konstipasi,,Enema,Laxatone,drh. Yuriska,TRX-20260219-001
+KJG-0111,PET-0103,2026-03-13,Sakit Baru,,"38,1 °C",Keluhan: flu sejak 4 hari.,flu,DX-URTI,Inj. Antibiotik; Nebulisasi,Doxycycline; Lysine Chew,drh. Yuriska,TRX-20260313-006
+KJG-0117,PET-0093,2026-03-17,Baru,9.7 kg,"38,5 °C",Pemilik mengeluhkan caplak sejak 5 hari. Aktivitas berkurang.,tick infestation,DX-CAPLAK,Dipping Antiparasit,Shampoo Antitick,drh Yuriska,TRX-20260317-002
+KJG-0137,PET-0004,2026-04-06,Sakit Baru,24.1 kg,"38,1 °C",Pemilik mengeluhkan luka sejak 2 hari. Tampak lemas.,luka,DX-LUKAGIGIT,Debridement Luka; Jahit Luka,Amoxicillin; Spray Luka,drh. Yuriska,TRX-20260406-005
+KJG-0157,PET-0087,2026-04-18,Baru,4.1 kg,40.7,Keluhan: panas sejak 2 hari. Tampak lemas.,pireksia,DX-PIREKSIA,Inj. Tolfenamic Acid; Inj. Vitamin,Vetaflam; Nutriplus Gel,drh Yuriska,TRX-20260418-001
+KJG-0198,PET-0178,2026-05-25,Baru,6.1,"38,9 °C",Klien melaporkan cacingan sejak 6 hari. Tampak lemas.,Helminthiasis,,Pemberian Obat Cacing,Drontal,drh. Yuriska,TRX-20260525-004
+KJG-0200,PET-0188,2026-05-25,Sakit Baru,"4,7 kg","37,9 °C",Pemilik mengeluhkan cacing sejak 4 hari. Tampak lemas.,cacing,DX-HELMINTH,Pemberian Obat Cacing,Drontal,drh. Yuriska,TRX-20260525-003
+KJG-0202,PET-0012,2026-05-27,Baru,2.9,"38,5 °C",Keluhan: cacing sejak 3 hari.,Helminthiasis,,Pemberian Obat Cacing,Drontal,drh. Yuriska,TRX-20260527-001
+KJG-0205,PET-9999,2026-05-28,Sakit Baru,7.7,38.8,Keluhan: rahim bernanah sejak 3 hari.,rahim bernanah,DX-PYOMETRA,USG,Antibiotik Pra-Operasi,drh. Yuriska,TRX-20260528-003
+KJG-0210,PET-0131,2026-06-01,Sakit Baru,4.6 kg,39 °C,"Vaksinasi/cek rutin, kondisi umum sehat.",Vaksnasi Rutin,DX-VAKSIN,Vaksinasi,,drh. Yuriska,TRX-20260601-001
+KJG-0214,PET-0088,2026-06-08,Baru,4.5kg,38.6,Keluhan: ruam sejak 5 hari.,Gatal,,Inj. Dexamethasone,Cetirizine; Salep Hidrokortison,drh. Yuriska,TRX-20260608-001
+KJG-0220,PET-0058,2026-06-12,Kontrol,4.5kg,"38,3 °C",Keluhan: infeksi telinga sejak 1 hari. Tampak lemas.,otitis eksterna,,Cuci Telinga,Ear Drop Otoflex,Drh. Yuriska N.,TRX-20260612-001
+KJG-0233,PET-0143,2026-06-22,Baru,2.7,38 °C,"Vaksinasi/cek rutin, kondisi umum sehat.",vaksinasi,DX-VAKSIN,Vaksinasi,,Drh. Yuriska N.,TRX-20260622-001
+KJG-0239,PET-0071,2026-07-01,Sakit Baru,2.7 kg,"38,5 °C",Keluhan: berak cair sejak 2 hari. Tampak lemas.,Diare,DX-DIARE,Inj. Antibiotik,Smecta; Probiotik,drh. Yuriska,TRX-20260701-008
+KJG-0247,PET-0136,2026-07-08,Baru,3.9kg,,Klien melaporkan flu sejak 2 hari. Aktivitas berkurang.,URTI (Flu Kucing),DX-URTI,Inj. Antibiotik; Nebulisasi,Doxycycline; Lysine Chew,drh. Yuriska,TRX-20260708-002
+KJG-0276,PET-0099,2026-08-01,Sakit Baru,3.2 kg,3.9,"Vaksinasi/cek rutin, kondisi umum sehat.",Pemeriksaan Rutin (Sehat),DX-CEKRUTIN,Konsultasi,,Drh. Yuriska N.,TRX-20260801-002
+KJG-0278,PET-0041,2026-08-03,Baru,"6,9 kg","38,9 °C",Klien melaporkan infeksi telinga sejak 5 hari. Nafsu makan menurun.,otitis eksterna,DX-OTITIS,Cuci Telinga,Ear Drop Otoflex,drh Yuriska,TRX-20260803-006
+KJG-0286,PET-0211,2026-08-07,Baru,3.0,"39,1 °C",Pemilik mengeluhkan radang lambung usus sejak 2 hari.,Gastroenteritis,DX-GASTROENT,Inj. Metoclopramide; Infus Ringer Laktat,Sucralfate; Probiotik,drh. Yuriska,TRX-20260807-001
+KJG-0291,PET-0063,2026-08-14,Sakit Baru,4.1 kg,"38,2 °C",Keluhan: tidak mau makan sejak 1 hari.,nafsu makan turun,,Inj. Vitamin B Complex; Inj. Metoclopramide,Appetite Stimulant; Nutriplus Gel,drh. Yuriska,TRX-20260814-001
+KJG-0328,PET-0073,2026-09-21,Baru,2 kg,"39,1 °C",Keluhan: berkelahi sejak 5 hari. Aktivitas berkurang.,Luka Gigitan,DX-LUKAGIGIT,Debridement Luka; Jahit Luka,Amoxicillin; Spray Luka,drh. Yuriska,TRX-20260921-001
+KJG-0340,PET-0025,2026-10-01,Baru,,38.6,Klien melaporkan muntah sejak 5 hari.,Vomit,,Inj. Ondansetron,Sucralfate,drh Yuriska,TRX-20261001-004
+KJG-0356,PET-0039,2026-10-09,Baru,7.6kg,"38,8 °C",Klien melaporkan muntah berak sejak 3 hari. Tampak lemas.,radang lambung usus,DX-GASTROENT,Inj. Metoclopramide; Infus Ringer Laktat,Sucralfate; Probiotik,drh. Yuriska,TRX-20261009-001
+KJG-0359,PET-0116,2026-10-10,Baru,3.5,38.6,Pemilik mengeluhkan tungau sejak 1 hari. Nafsu makan menurun.,scabies,,Inj. Ivermectin; Cuci Kerak Telinga,Salep Scabix; Shampoo Medicated,drh Yuriska,TRX-20261010-002
+KJG-0371,PET-0199,2026-10-23,Sakit Baru,4.6 kg,"38,3 °C",Keluhan: kudis sejak 4 hari. Nafsu makan menurun.,Kudis,,Inj. Ivermectin; Cuci Kerak Telinga,Salep Scabix; Shampoo Medicated,Drh. Yuriska N.,TRX-20261023-003
+KJG-0377,PET-0139,2026-10-29,Sakit Baru,27.4,"37,9 °C",Keluhan: belekan sejak 3 hari. Nafsu makan menurun.,mata merah,,Cuci Mata,Tetes Mata Chloramphenicol,Drh. Yuriska N.,TRX-20261029-004

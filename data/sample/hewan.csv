@@ -1,0 +1,31 @@
+id_hewan,id_pemilik,nama_hewan,spesies,ras,jenis_kelamin,warna,tanggal_lahir_perkiraan
+PET-0003,USR-0114,Bonbon,Kucing,domestik,Jantan,Krem,2025-04-20
+PET-0012,USR-0101,Bella,kucing,domestik,Betina,Putih abu,2017-12-13
+PET-0023,USR-0060,Brownie,Anjing ,Pomeranian,Jantan,Hitam,2021-10-15
+PET-0025,USR-0075,Lucky,Anjing,Lokal,Jantan,Oranye,2020-03-08
+PET-0047,USR-0124,Hachi,Anjing ,Beagle,Jantan,Coklat putih,2024-12-01
+PET-0064,USR-0046,Lucky,Anjing ,lokal,Betina,Putih abu,2017-07-15
+PET-0066,USR-0028,Rocky,anjing,Pomeranian,Betina,Krem,2022-08-26
+PET-0075,USR-0004,Pusi,Kucing, Domestik,Betina,Hitam,2020-06-29
+PET-0081,USR-0088,Hachi,Anjing,poodle,Betina,Coklat,2023-11-25
+PET-0083,USR-0094,Oyen,Kucing,Domestik,Jantan,Coklat putih,2019-04-04
+PET-0086,USR-0038,Pusi,Kucing, Domestik,Jantan,Coklat putih,2020-07-14
+PET-0089,USR-0097,Molly,Kucing,Domestik,Betina,Hitam,2020-12-21
+PET-0096,USR-0032,Simba,Kucing,Anggora,Jantan,Putih abu,2019-04-27
+PET-0097,USR-0086,Blacky,ANJING,pomeranian,Jantan,Putih abu,2023-06-09
+PET-0098,USR-0018,Luna,Kucing , Domestik,Jantan,Belang tiga,2023-05-06
+PET-0100,USR-0063,Teddy,Anjing,Poodle,Betina,Belang tiga,2020-05-12
+PET-0103,USR-0058,Choco,Kucing ,British Shorthair,Jantan,Coklat,2022-10-11
+PET-0110,USR-0036,Teddy,anjing, Shih Tzu,Jantan,Hitam,2022-08-10
+PET-0116,USR-0010,Bonbon,kucing,Domestik,Betina,Coklat,2022-03-28
+PET-0118,USR-0065,Bruno,Anjing,shih tzu,Jantan,Belang tiga,2020-05-17
+PET-0133,USR-0011,Coco,Kucing ,Domestik,Jantan,Putih,2024-10-03
+PET-0140,USR-0065,Simba,Kucing,Persia,Betina,Oranye,2017-03-12
+PET-0155,USR-0022,Oreo,Kucing, Domestik,Betina,Coklat putih,2021-03-08
+PET-0161,USR-0036,Boy,Anjing,shih tzu,Jantan,Putih abu,2017-10-22
+PET-0165,USR-0001,Bobby,Anjing,Lokal,Jantan,Coklat,2021-03-12
+PET-0166,USR-0081,Garfield,kucing,domestik,Jantan,Hitam,2020-06-13
+PET-0174,USR-0056,Mochi,KUCING, British Shorthair,Jantan,Belang tiga,2022-09-22
+PET-0198,USR-0065,Max,Anjing,Shih Tzu,Jantan,Putih abu,2022-09-22
+PET-0203,USR-0126,Bella,Kucing ,Domestik,Jantan,Oranye,2024-02-25
+PET-0204,USR-0056,Kiki,Kucing,Maine Coon,Betina,Hitam,2018-11-14
