@@ -1,0 +1,31 @@
+id_item,id_transaksi,kategori,nama_item,qty,harga_satuan,subtotal
+ITM-0035,TRX-20251114-001,Periksa,Jasa Periksa Medis,1,40000,40000
+ITM-0052,TRX-20251117-003,Retail,Obat Resep (Revolution Spot-on),1,Rp 65.000,Rp 65.000
+ITM-0061,TRX-20251119-001,Periksa,Rapid Test CPV,1,70000,70000
+ITM-0197,TRX-20251217-001,Periksa,Infus Ringer Laktat,1,90000,90000
+ITM-0326,TRX-20260111-003,Penitipan,Biaya Penitipan (9 hari),9,40000,360000
+ITM-0548,TRX-20260213-003,Penitipan,Biaya Penitipan (3 hari),3,40000,120000
+ITM-0569,TRX-20260216-006,Retail,Obat Resep (Salep Scabix & Shampoo Medicated),1,105000,105000
+ITM-0735,TRX-20260316-001,Periksa,Inj. Ivermectin,1,Rp 25.000,Rp 25.000
+ITM-0736,TRX-20260316-001,Periksa,Cuci Kerak Telinga,1,40000,40000
+ITM-0745,TRX-20260317-001,Periksa,Jasa Periksa Medis,1,40000,40000
+ITM-0805,TRX-20260325-003,Penitipan,Biaya Penitipan (11 hari),11,40000,440000
+ITM-0876,TRX-20260403-002,Penitipan,Biaya Penitipan (6 hari),6,40000,240000
+ITM-1026,TRX-20260428-002,Periksa,Cuci Kerak Telinga,1,Rp 40.000,Rp 40.000
+ITM-1051,TRX-20260501-002,Operasi,Anestesi & Monitoring,1,150000,150000
+ITM-1200,TRX-20260525-005,Periksa,Jasa Periksa Medis,1,Rp 40.000,Rp 40.000
+ITM-1201,TRX-20260525-005,Periksa,Drainase Abses,1,Rp 95.000,Rp 95.000
+ITM-1294,TRX-20260609-002,Retail,Pakan Dry Food 1 kg,1,70000,70000
+ITM-1442,TRX-20260630-005,Retail,Pakan Royal Canin Recovery,1,85000,85000
+ITM-1582,TRX-20260718-002,Retail,Obat Resep (Drontal),1,45000,45000
+ITM-1645,TRX-20260727-001,Retail,Vitamin Bulu,1,Rp 60.000,Rp 60.000
+ITM-1762,TRX-20260815-001,Operasi,Anestesi & Monitoring,1,150000,150000
+ITM-1807,TRX-20260820-002,Retail,Obat Pasca Bedah,1,130000,130000
+ITM-1825,TRX-20260822-001,Periksa,Jahit Luka,1,Rp 50.000,Rp 50.000
+ITM-1852,TRX-20260826-003,Penitipan,Biaya Penitipan (4 hari),4,40000,160000
+ITM-1967,TRX-20260919-003,Retail,Snack Kucing,3,Rp 25.000,Rp 75.000
+ITM-1973,TRX-20260921-002,Retail,Shampoo Anti Jamur,1,55000,55000
+ITM-2044,TRX-20261002-001,Periksa,Jasa Periksa Medis,1,40000,40000
+ITM-2123,TRX-20261012-002,Penitipan,Biaya Penitipan (2 hari),2,40000,80000
+ITM-2170,TRX-20261022-001,Retail,Pakan Royal Canin Recovery,1,85000,85000
+ITM-2199,TRX-20261026-002,Retail,Obat Resep (Hematopan Syrup),1,Rp 25.000,Rp 25.000

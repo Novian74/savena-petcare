@@ -1,0 +1,133 @@
+id_pemilik,nama_pemilik,no_hp,alamat,role
+USR-0001,Nur,081355812657,"Sukodono, Sidoarjo",Klien
+USR-0002,Hendra Rahayu,088526184866,"Candi, Sidoarjo",Klien
+USR-0003,Lestari Nugroho,08787052167,"Sukodono, Sidoarjo",Klien
+USR-0004,Yuni Wulandari,08783541576,"Krian, Sidoarjo",Klien
+USR-0005,Joko Susanto,088558578956,"Taman, Sidoarjo",Klien
+USR-0006,Rudi Susanto,081367992495,"Krian, Sidoarjo",Klien
+USR-0007,Yuni Pratama,08782206545,"Sukodono, Sidoarjo",Klien
+USR-0008,Ayu,088185983906,"Buduran, Sidoarjo",Klien
+USR-0009,Siti Purnomo,087896931819,"Waru, Sidoarjo",Klien
+USR-0010,Eko Purnomo,08852679661,"Sukodono, Sidoarjo",Klien
+USR-0011,Dewi,08154156241,"Sedati, Sidoarjo",Klien
+USR-0012,Rudi Utami,088231839308,"Gedangan, Sidoarjo",Klien
+USR-0013,Andi Purnomo,088233319581,"Wonoayu, Sidoarjo",Klien
+USR-0014,Diah,08215061690,"Rungkut, Surabaya",Klien
+USR-0015,Wahyu Setiawan,08126288161,"Krian, Sidoarjo",Klien
+USR-0016,Yuni Wulandari,08523247443,"Sedati, Sidoarjo",Klien
+USR-0017,Maya Santoso,08132986478,"Buduran, Sidoarjo",Klien
+USR-0018,Nur Utami,08571755222,"Krian, Sidoarjo",Klien
+USR-0019,Tono Andriani,08156771652,"Sedati, Sidoarjo",Klien
+USR-0020,Lestari Saputra,08520892902,"Candi, Sidoarjo",Klien
+USR-0021,Fajar Rahayu,085766693249,"Rungkut, Surabaya",Klien
+USR-0022,Arif,085228078237,"Krian, Sidoarjo",Klien
+USR-0023,Dewi Purnomo,08575357161,"Rungkut, Surabaya",Klien
+USR-0024,Rina Saputra,08524143767,"Porong, Sidoarjo",Klien
+USR-0025,Rudi Firmansyah,088287205491,"Gedangan, Sidoarjo",Klien
+USR-0026,Fitri Firmansyah,088235708620,"Krian, Sidoarjo",Klien
+USR-0027,Fajar,08575283448,"Taman, Sidoarjo",Klien
+USR-0028,Siti Wulandari,081518988776,"Buduran, Sidoarjo",Klien
+USR-0029,Andi,08135863035,"Porong, Sidoarjo",Klien
+USR-0030,Fajar Wulandari,08131353761,"Buduran, Sidoarjo",Klien
+USR-0031,Arif,08789686937,"Buduran, Sidoarjo",Klien
+USR-0032,Sulartiasih,08821518586,,Klien
+USR-0033,Siti Purnomo,08525521318,"Waru, Sidoarjo",Klien
+USR-0034,Arif,085791586450,"Sedati, Sidoarjo",Klien
+USR-0035,Eko Utami,08521453864,"Candi, Sidoarjo",Klien
+USR-0036,Agus Firmansyah,085785245743,"Sedati, Sidoarjo",Klien
+USR-0037,Joko Setiawan,081529512440,"Rungkut, Surabaya",Klien
+USR-0038,Dewi Saputra,08814603127,"Sukodono, Sidoarjo",Klien
+USR-0039,Andi Saputra,088107669377,"Porong, Sidoarjo",Klien
+USR-0040,Siti Nugroho,08219199267,"Wonoayu, Sidoarjo",Klien
+USR-0041,Vina Saputra,08821241799,"Candi, Sidoarjo",Klien
+USR-0042,Arif Rahayu,085728804082,"Krian, Sidoarjo",Klien
+USR-0043,Diah Susanto,08525887655,"Porong, Sidoarjo",Klien
+USR-0044,Diah Firmansyah,088246305779,"Waru, Sidoarjo",Klien
+USR-0045,Arif,08850248128,"Porong, Sidoarjo",Klien
+USR-0046,Dewi,085793651597,"Wonoayu, Sidoarjo",Klien
+USR-0047,Rina Santoso,08122281961,"Rungkut, Surabaya",Klien
+USR-0048,Sri Andriani,081564502354,"Porong, Sidoarjo",Klien
+USR-0049,Hendra,081200578271,,Klien
+USR-0050,Ratna,08788129219,"Candi, Sidoarjo",Klien
+USR-0051,Siti Saputra,082164960871,"Buduran, Sidoarjo",Klien
+USR-0052,Fajar,08132489451,"Sedati, Sidoarjo",Klien
+USR-0053,Putri Purnomo,085705884175,"Gedangan, Sidoarjo",Klien
+USR-0054,Tono Santoso,088279045789,,Klien
+USR-0055,Nur Andriani,08125417896,"Gedangan, Sidoarjo",Klien
+USR-0056,Diah,081305297061,"Sedati, Sidoarjo",Klien
+USR-0057,Yuni Hidayat,08813864584,"Waru, Sidoarjo",Klien
+USR-0058,Fitri,088554093041,"Krian, Sidoarjo",Klien
+USR-0059,Nur Setiawan,08853815585,"Waru, Sidoarjo",Klien
+USR-0060,Vina,087892071232,"Rungkut, Surabaya",Klien
+USR-0061,Andi Santoso,08828509968,"Taman, Sidoarjo",Klien
+USR-0062,Wahyu Nugroho,08812102264,"Buduran, Sidoarjo",Klien
+USR-0063,Bayu Susanto,08824035420,"Buduran, Sidoarjo",Klien
+USR-0064,Sulartiasih Nugroho,08151173964,"Wonoayu, Sidoarjo",Klien
+USR-0065,Sulartiasih,08828466341,,Klien
+USR-0066,Fajar Kusuma,088163906021,"Wonoayu, Sidoarjo",Klien
+USR-0067,Fitri Utami,08853593775,"Wonoayu, Sidoarjo",Klien
+USR-0068,Dewi Saputra,088211634242,,Klien
+USR-0069,Sri,08850840327,"Sukodono, Sidoarjo",Klien
+USR-0070,Arif,088548815292,"Rungkut, Surabaya",Klien
+USR-0071,Vina Setiawan,08578213525,"Candi, Sidoarjo",Klien
+USR-0072,Dewi Setiawan,08811378386,"Rungkut, Surabaya",Klien
+USR-0073,Fajar,081277558268,"Sedati, Sidoarjo",Klien
+USR-0074,Diah,088583324469,"Wonoayu, Sidoarjo",Klien
+USR-0075,Ratna Rahayu,087888021648,,Klien
+USR-0076,Fitri Andriani,08131343580,,Klien
+USR-0077,Eko Wijaya,081364468178,,Klien
+USR-0078,Dewi Saputra,08214999597,"Waru, Sidoarjo",Klien
+USR-0079,Andi Wijaya,088104794407,"Buduran, Sidoarjo",Klien
+USR-0080,Arif Andriani,08126728763,"Wonoayu, Sidoarjo",Klien
+USR-0081,Budi Kusuma,088538837614,"Sedati, Sidoarjo",Klien
+USR-0082,Diah Santoso,087829743593,"Wonoayu, Sidoarjo",Klien
+USR-0083,Maya Rahayu,088567913666,"Krian, Sidoarjo",Klien
+USR-0084,Dimas Santoso,088153733243,"Sedati, Sidoarjo",Klien
+USR-0085,Hendra Pratama,08821323870,"Candi, Sidoarjo",Klien
+USR-0086,Siti,088516562141,"Waru, Sidoarjo",Klien
+USR-0087,Maya,088504877843,"Gedangan, Sidoarjo",Klien
+USR-0088,Tono Saputra,087816913045,"Gedangan, Sidoarjo",Klien
+USR-0089,Arif,08527427513,"Waru, Sidoarjo",Klien
+USR-0090,Hendra Wijaya,082133980505,"Porong, Sidoarjo",Klien
+USR-0091,Maya Kusuma,08136437115,"Sukodono, Sidoarjo",Klien
+USR-0092,Ayu,08571130619,"Porong, Sidoarjo",Klien
+USR-0093,Joko Kusuma,08577499148,"Rungkut, Surabaya",Klien
+USR-0094,Arif Andriani,08784219900,"Taman, Sidoarjo",Klien
+USR-0095,Ratna Wulandari,08820308045,"Taman, Sidoarjo",Klien
+USR-0096,Hendra Kusuma,081285466068,"Porong, Sidoarjo",Klien
+USR-0097,Intan Hidayat,085757687490,"Sukodono, Sidoarjo",Klien
+USR-0098,Wahyu,08787631146,"Rungkut, Surabaya",Klien
+USR-0099,Hendra,08120941991,"Sedati, Sidoarjo",Klien
+USR-0100,Intan Nugroho,087844403325,"Sedati, Sidoarjo",Klien
+USR-0101,Siti Pratama,08577883012,"Taman, Sidoarjo",Klien
+USR-0102,Wahyu,085244987866,"Candi, Sidoarjo",Klien
+USR-0103,Diah Rahayu,081385741610,"Candi, Sidoarjo",Klien
+USR-0104,Andi,082162695244,"Waru, Sidoarjo",Klien
+USR-0105,Joko Wulandari,08822203037,,Klien
+USR-0106,Agus Santoso,08129031000,"Wonoayu, Sidoarjo",Klien
+USR-0107,Andi Wijaya,081522300554,"Krian, Sidoarjo",Klien
+USR-0108,Budi,08133200059,,Klien
+USR-0109,Eko,08219337984,"Wonoayu, Sidoarjo",Klien
+USR-0110,Diah,08210940777,"Candi, Sidoarjo",Klien
+USR-0111,Yuni Hidayat,08815628081,"Rungkut, Surabaya",Klien
+USR-0112,Yuni,081315188512,"Sukodono, Sidoarjo",Klien
+USR-0113,Ayu,085729039804,"Candi, Sidoarjo",Klien
+USR-0114,Rina Pratama,088515024966,"Krian, Sidoarjo",Klien
+USR-0115,Sri,08785106690,"Sedati, Sidoarjo",Klien
+USR-0116,Fajar Purnomo,08150245960,"Candi, Sidoarjo",Klien
+USR-0117,Agus Wulandari,081209195501,,Klien
+USR-0118,Hendra,08132631584,"Buduran, Sidoarjo",Klien
+USR-0119,Putri Susanto,088166165611,,Klien
+USR-0120,Dewi Utami,08152475632,"Candi, Sidoarjo",Klien
+USR-0121,Hendra,08570871790,"Waru, Sidoarjo",Klien
+USR-0122,Eko Santoso,08819178260,"Porong, Sidoarjo",Klien
+USR-0123,Dewi Santoso,08787323099,"Candi, Sidoarjo",Klien
+USR-0124,Ayu Pratama,08153705168,"Wonoayu, Sidoarjo",Klien
+USR-0125,Agus,08128946831,"Buduran, Sidoarjo",Klien
+USR-0126,Vina Firmansyah,082127954073,"Candi, Sidoarjo",Klien
+USR-0127,Fajar,08522748076,"Sedati, Sidoarjo",Klien
+USR-0128,Maya Santoso,085240894227,"Krian, Sidoarjo",Klien
+USR-0129,Maya Setiawan,085704322247,"Sukodono, Sidoarjo",Klien
+USR-0130,Tono Pratama,08810762283,"Gedangan, Sidoarjo",Klien
+USR-WALKIN,Pelanggan Umum (Walk-in),,,Walk-in
+USR-DOKTER,drh. Yuriska Nurhastuti,,Sidoarjo,Dokter

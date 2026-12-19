@@ -1,0 +1,221 @@
+id_hewan,id_pemilik,nama_hewan,spesies,ras,jenis_kelamin,warna,tanggal_lahir_perkiraan
+PET-0001,USR-0050,Lucky,Anjing,shih tzu,Jantan,Oranye,2022-12-09
+PET-0002,USR-0117,Leo,Kucing,Domestik,Betina,Abu-abu,2017-11-14
+PET-0003,USR-0114,Bonbon,Kucing,domestik,Jantan,Krem,2025-04-20
+PET-0004,USR-0016,Max,Anjing , Husky,Betina,Hitam,2022-11-03
+PET-0005,USR-0103,Boy,Anjing,Shih Tzu,Betina,Belang tiga,2020-09-05
+PET-0006,USR-0053,Bonbon,Kucing,Domestik,Betina,Oranye,2017-03-28
+PET-0007,USR-0004,Buddy,Anjing,poodle,Betina,Belang tiga,2021-02-20
+PET-0008,USR-0054,Cipluk,kucing,domestik,Betina,Putih abu,2022-02-08
+PET-0009,USR-0128,Boy,Anjing,Lokal,Jantan,Coklat,2019-10-26
+PET-0010,USR-0076,Garfield,kucing,Domestik,Jantan,Coklat,2017-11-10
+PET-0011,USR-0059,Jojo,Anjing ,Pug,Betina,Krem,2024-09-17
+PET-0012,USR-0101,Bella,kucing,domestik,Betina,Putih abu,2017-12-13
+PET-0013,USR-0006,Belang,Kucing,Domestik,Betina,Coklat putih,2021-08-16
+PET-0014,USR-0082,Mimi,Kucing ,Domestik,Jantan,Putih abu,2019-12-13
+PET-0015,USR-0077,Garfield,kucing,domestik,Jantan,Hitam,2021-01-12
+PET-0016,USR-0052,Bella,Kucing ,domestik,Betina,Hitam,2019-12-10
+PET-0017,USR-0065,Pusi,kucing,British Shorthair,Betina,Putih,2023-03-09
+PET-0018,USR-0036,Kiki,Kucing,domestik,Jantan,Putih,2023-02-18
+PET-0019,USR-0013,Bella,Kucing ,Domestik,Jantan,Coklat putih,2019-11-30
+PET-0020,USR-0023,Buddy,Anjing,Pug,Betina,Belang tiga,2020-02-06
+PET-0021,USR-0048,Coco,Kucing,Bengal,Jantan,Abu-abu,2017-02-17
+PET-0022,USR-0035,Mochi,Kucing,domestik,Betina,Oranye,2021-11-25
+PET-0023,USR-0060,Brownie,Anjing ,Pomeranian,Jantan,Hitam,2021-10-15
+PET-0024,USR-0068,Tom,Kucing,Domestik,Betina,Putih abu,2020-01-14
+PET-0025,USR-0075,Lucky,Anjing,Lokal,Jantan,Oranye,2020-03-08
+PET-0026,USR-0026,Cipluk,Kucing,domestik,Betina,Coklat,2016-10-26
+PET-0027,USR-0130,Max,Anjing,poodle,Jantan,Coklat,2017-04-04
+PET-0028,USR-0042,Milo,Kucing,Maine Coon,Betina,Abu-abu,2024-12-24
+PET-0029,USR-0057,Kiki,Kucing , Domestik,Betina,Abu-abu,2024-01-21
+PET-0030,USR-0005,Hachi,Anjing,Shih Tzu,Jantan,Krem,2016-11-12
+PET-0031,USR-0107,Molly,kucing, Domestik,Betina,Coklat putih,2022-04-05
+PET-0032,USR-0106,Jojo,Anjing , Shih Tzu,Betina,Krem,2021-02-20
+PET-0033,USR-0075,Rocky,Anjing, Poodle,Betina,Coklat,2025-02-27
+PET-0034,USR-0064,Snowy,Anjing, Golden Retriever,Betina,Hitam,2024-07-19
+PET-0035,USR-0095,Snowy,Anjing,Beagle,Jantan,Putih abu,2018-06-05
+PET-0036,USR-0066,Molly,kucing,Domestik,Jantan,Coklat,2020-02-17
+PET-0037,USR-0099,Simba,Kucing,Persia,Betina,Belang tiga,2017-02-11
+PET-0038,USR-0058,Mochi,Kucing,domestik,Jantan,Putih,2025-03-24
+PET-0039,USR-0112,Chiko,ANJING,Poodle,Betina,Belang tiga,2021-05-02
+PET-0040,USR-0049,Kiki,Kucing, Domestik,Jantan,Oranye,2019-07-30
+PET-0041,USR-0019,Jojo,Anjing,Shih Tzu,Jantan,Coklat,2020-12-09
+PET-0042,USR-0003,Bella,KUCING, Anggora,Jantan,Abu-abu,2022-10-12
+PET-0043,USR-0019,Garfield,KUCING, Domestik,Jantan,Putih abu,2024-02-22
+PET-0044,USR-0070,Belang,Kucing ,Anggora,Betina,Abu-abu,2021-09-24
+PET-0045,USR-0081,Chiko,Anjing, Pug,Betina,Oranye,2021-12-20
+PET-0046,USR-0089,Bonbon,KUCING, British Shorthair,Betina,Belang tiga,2018-06-19
+PET-0047,USR-0124,Hachi,Anjing ,Beagle,Jantan,Coklat putih,2024-12-01
+PET-0048,USR-0047,Tom,Kucing,domestik,Betina,Abu-abu,2025-04-20
+PET-0049,USR-0062,Pusi,Kucing, Domestik,Jantan,Belang tiga,2019-11-20
+PET-0050,USR-0103,Oreo,kucing,Domestik,Jantan,Coklat putih,2020-11-15
+PET-0051,USR-0051,Oyen,Kucing,Domestik,Jantan,Belang tiga,2020-02-14
+PET-0052,USR-0074,Choco,Kucing,Domestik,Jantan,Putih,2019-10-24
+PET-0053,USR-0071,Kiki,Kucing,Domestik,Betina,Coklat putih,2022-11-21
+PET-0054,USR-0109,Kiki,Kucing,Domestik,Betina,Oranye,2022-11-20
+PET-0055,USR-0072,Tom,Kucing,Domestik,Jantan,Putih,2022-03-05
+PET-0056,USR-0128,Mochi,kucing,Domestik,Betina,Coklat,2023-07-17
+PET-0057,USR-0062,Rocky,anjing,Lokal,Jantan,Putih abu,2018-03-07
+PET-0058,USR-0058,Belang,Kucing,Persia,Jantan,Putih abu,2025-03-10
+PET-0059,USR-0027,Blacky,Anjing,Husky,Betina,Krem,2018-12-18
+PET-0060,USR-0122,Bonbon,Kucing,Anggora,Jantan,Coklat putih,2020-02-03
+PET-0061,USR-0055,Leo,KUCING,British Shorthair,Betina,Coklat putih,2025-02-07
+PET-0062,USR-0021,Snowy,Anjing,Shih Tzu,Betina,Coklat putih,2021-02-09
+PET-0063,USR-0123,Leo,Kucing,Domestik,Jantan,Coklat putih,2020-08-04
+PET-0064,USR-0046,Lucky,Anjing ,lokal,Betina,Putih abu,2017-07-15
+PET-0065,USR-0105,Bobby,Anjing,beagle,Betina,Belang tiga,2017-07-05
+PET-0066,USR-0028,Rocky,anjing,Pomeranian,Betina,Krem,2022-08-26
+PET-0067,USR-0123,Cipluk,kucing,persia,Jantan,Belang tiga,2022-04-06
+PET-0068,USR-0123,Bobby,Anjing, Shih Tzu,Betina,Oranye,2016-11-13
+PET-0069,USR-0045,Coco,Kucing , British Shorthair,Jantan,Putih,2022-01-01
+PET-0070,USR-0023,Oreo,KUCING,British Shorthair,Jantan,Abu-abu,2024-04-27
+PET-0071,USR-0012,Mimi,KUCING,Domestik,Jantan,Oranye,2018-12-19
+PET-0072,USR-0116,Bella,kucing,Domestik,Betina,Putih,2020-03-09
+PET-0073,USR-0098,Teddy,Anjing , Pomeranian,Jantan,Hitam,2020-05-01
+PET-0074,USR-0009,Jojo,Anjing,Pomeranian,Jantan,Coklat putih,2017-09-28
+PET-0075,USR-0004,Pusi,Kucing, Domestik,Betina,Hitam,2020-06-29
+PET-0076,USR-0108,Luna,kucing,Persia,Jantan,Hitam,2023-11-11
+PET-0077,USR-0115,Rocky,Anjing ,Pomeranian,Betina,Coklat putih,2023-02-03
+PET-0078,USR-0065,Snowy,Anjing , Pomeranian,Betina,Hitam,2021-03-10
+PET-0079,USR-0071,Pusi,KUCING,Domestik,Betina,Krem,2019-01-23
+PET-0080,USR-0112,Milo,Kucing , Persia,Jantan,Coklat putih,2019-01-29
+PET-0081,USR-0088,Hachi,Anjing,poodle,Betina,Coklat,2023-11-25
+PET-0082,USR-0079,Bruno,Anjing, Golden Retriever,Betina,Coklat putih,2024-02-23
+PET-0083,USR-0094,Oyen,Kucing,Domestik,Jantan,Coklat putih,2019-04-04
+PET-0084,USR-0005,Brownie,Anjing,Golden Retriever,Jantan,Oranye,2023-01-02
+PET-0085,USR-0113,Gonzo,anjing,Lokal,Betina,Oranye,2025-04-06
+PET-0086,USR-0038,Pusi,Kucing, Domestik,Jantan,Coklat putih,2020-07-14
+PET-0087,USR-0096,Tom,Kucing,Domestik,Betina,Hitam,2017-08-31
+PET-0088,USR-0022,Bella,Kucing,Domestik,Betina,Putih abu,2024-06-16
+PET-0089,USR-0097,Molly,Kucing,Domestik,Betina,Hitam,2020-12-21
+PET-0090,USR-0007,Buddy,ANJING, Lokal,Jantan,Oranye,2019-01-26
+PET-0091,USR-0105,Bruno,ANJING,Pug,Betina,Krem,2019-10-05
+PET-0092,USR-0018,Bonbon,kucing,Persia,Jantan,Krem,2018-01-05
+PET-0093,USR-0082,Chiko,ANJING, Lokal,Betina,Coklat,2023-12-08
+PET-0094,USR-0087,Teddy,Anjing , Lokal,Betina,Abu-abu,2017-01-01
+PET-0095,USR-0070,Snowy,Anjing,Poodle,Jantan,Oranye,2023-03-23
+PET-0096,USR-0032,Simba,Kucing,Anggora,Jantan,Putih abu,2019-04-27
+PET-0097,USR-0086,Blacky,ANJING,pomeranian,Jantan,Putih abu,2023-06-09
+PET-0098,USR-0018,Luna,Kucing , Domestik,Jantan,Belang tiga,2023-05-06
+PET-0099,USR-0058,Luna,Kucing, Domestik,Jantan,Belang tiga,2024-12-07
+PET-0100,USR-0063,Teddy,Anjing,Poodle,Betina,Belang tiga,2020-05-12
+PET-0101,USR-0046,Luna,Kucing,Domestik,Jantan,Putih,2019-10-07
+PET-0102,USR-0014,Luna,Kucing,Domestik,Jantan,Putih,2020-08-06
+PET-0103,USR-0058,Choco,Kucing ,British Shorthair,Jantan,Coklat,2022-10-11
+PET-0104,USR-0086,Oyen,Kucing,Maine Coon,Betina,Coklat,2025-01-06
+PET-0105,USR-0034,Tom,kucing,Anggora,Jantan,Putih abu,2024-02-20
+PET-0106,USR-0040,Mimi,Kucing, Anggora,Jantan,Abu-abu,2020-06-14
+PET-0107,USR-0034,Max,Anjing,Shih Tzu,Jantan,Hitam,2023-05-17
+PET-0108,USR-0037,Pusi,KUCING,Domestik,Jantan,Coklat,2025-04-24
+PET-0109,USR-0092,Teddy,Anjing, Lokal,Jantan,Coklat,2019-04-16
+PET-0110,USR-0036,Teddy,anjing, Shih Tzu,Jantan,Hitam,2022-08-10
+PET-0111,USR-0125,Pusi,Kucing , Domestik,Betina,Coklat,2022-08-14
+PET-0112,USR-0091,Oreo,KUCING,Persia,Jantan,Oranye,2017-05-15
+PET-0113,USR-0022,Kiki,Kucing ,British Shorthair,Jantan,Abu-abu,2023-07-16
+PET-0114,USR-0061,Bella,Kucing ,domestik,Jantan,Coklat,2020-02-06
+PET-0115,USR-0017,Bobby,Anjing, Husky,Jantan,Coklat,2019-05-28
+PET-0116,USR-0010,Bonbon,kucing,Domestik,Betina,Coklat,2022-03-28
+PET-0117,USR-0002,Bobby,Anjing, Beagle,Jantan,Abu-abu,2021-11-13
+PET-0118,USR-0065,Bruno,Anjing,shih tzu,Jantan,Belang tiga,2020-05-17
+PET-0119,USR-0001,Coco,Kucing ,domestik,Jantan,Belang tiga,2023-04-03
+PET-0120,USR-0080,Max,anjing,Pomeranian,Jantan,Hitam,2024-02-29
+PET-0121,USR-0025,Garfield,Kucing,Domestik,Betina,Putih,2024-03-24
+PET-0122,USR-0090,Max,ANJING,Poodle,Betina,Hitam,2024-08-09
+PET-0123,USR-0100,Buddy,anjing,Lokal,Jantan,Putih abu,2019-04-03
+PET-0124,USR-0038,Cipluk,Kucing,domestik,Jantan,Belang tiga,2019-12-13
+PET-0125,USR-0022,Bruno,Anjing,Pomeranian,Jantan,Oranye,2022-12-15
+PET-0126,USR-0077,Mochi,Kucing,British Shorthair,Jantan,Putih,2019-12-10
+PET-0127,USR-0078,Chiko,Anjing,Poodle,Jantan,Putih,2022-02-22
+PET-0128,USR-0057,Buddy,ANJING,pomeranian,Jantan,Krem,2025-03-03
+PET-0129,USR-0119,Buddy,Anjing,Pomeranian,Jantan,Hitam,2019-01-28
+PET-0130,USR-0051,Simba,Kucing ,Domestik,Jantan,Putih,2022-08-27
+PET-0131,USR-0116,Milo,Kucing, Domestik,Jantan,Oranye,2025-01-22
+PET-0132,USR-0004,Simba,Kucing,Domestik,Betina,Coklat putih,2020-05-02
+PET-0133,USR-0011,Coco,Kucing ,Domestik,Jantan,Putih,2024-10-03
+PET-0134,USR-0099,Leo,Kucing,Domestik,Betina,Abu-abu,2024-12-09
+PET-0135,USR-0015,Milo,Kucing,Persia,Jantan,Belang tiga,2017-09-10
+PET-0136,USR-0017,Oreo,kucing, Bengal,Jantan,Hitam,2020-05-08
+PET-0137,USR-0061,Kiki,Kucing,Persia,Jantan,Oranye,2017-03-08
+PET-0138,USR-0054,Bonbon,Kucing,Domestik,Jantan,Oranye,2021-03-25
+PET-0139,USR-0029,Jojo,Anjing,Golden Retriever,Jantan,Hitam,2023-03-25
+PET-0140,USR-0065,Simba,Kucing,Persia,Betina,Oranye,2017-03-12
+PET-0141,USR-0040,Snowy,Anjing,Shih Tzu,Betina,Abu-abu,2021-01-02
+PET-0142,USR-0066,Oreo,kucing,Domestik,Jantan,Coklat,2022-06-11
+PET-0143,USR-0028,Brownie,ANJING, Pomeranian,Betina,Coklat putih,2018-12-29
+PET-0144,USR-0030,Chiko,Anjing,Poodle,Betina,Oranye,2022-09-12
+PET-0145,USR-0092,Leo,Kucing,Domestik,Jantan,Belang tiga,2019-12-29
+PET-0146,USR-0120,Molly,kucing, Persia,Jantan,Putih,2016-12-06
+PET-0147,USR-0069,Belang,Kucing,Domestik,Betina,Abu-abu,2021-09-23
+PET-0148,USR-0118,Brownie,Anjing ,Pomeranian,Jantan,Coklat putih,2020-03-05
+PET-0149,USR-0078,Jojo,Anjing ,Pomeranian,Jantan,Belang tiga,2024-01-18
+PET-0150,USR-0012,Bonbon,Kucing, Domestik,Betina,Oranye,2017-07-26
+PET-0151,USR-0085,Luna,KUCING,persia,Betina,Belang tiga,2024-04-20
+PET-0152,USR-0073,Bruno,Anjing,Poodle,Betina,Putih abu,2018-05-17
+PET-0153,USR-0089,Snowy,Anjing,Shih Tzu,Jantan,Oranye,2021-04-22
+PET-0154,USR-0093,Blacky,Anjing,Golden Retriever,Betina,Coklat putih,2023-12-29
+PET-0155,USR-0022,Oreo,Kucing, Domestik,Betina,Coklat putih,2021-03-08
+PET-0156,USR-0023,Pusi,Kucing, Persia,Betina,Hitam,2017-01-21
+PET-0157,USR-0106,Pusi,Kucing , Persia,Betina,Belang tiga,2023-04-04
+PET-0158,USR-0106,Choco,Kucing ,Domestik,Betina,Krem,2021-09-19
+PET-0159,USR-0074,Gonzo,Anjing,Shih Tzu,Jantan,Coklat putih,2021-08-27
+PET-0160,USR-0033,Tom,KUCING,Domestik,Betina,Putih abu,2017-07-18
+PET-0161,USR-0036,Boy,Anjing,shih tzu,Jantan,Putih abu,2017-10-22
+PET-0162,USR-0075,Choco,Kucing,domestik,Jantan,Putih,2022-06-24
+PET-0163,USR-0020,Chiko,anjing,Poodle,Betina,Krem,2021-04-04
+PET-0164,USR-0019,Simba,KUCING,Anggora,Betina,Abu-abu,2018-08-23
+PET-0165,USR-0001,Bobby,Anjing,Lokal,Jantan,Coklat,2021-03-12
+PET-0166,USR-0081,Garfield,kucing,domestik,Jantan,Hitam,2020-06-13
+PET-0167,USR-0067,Lucky,Anjing,Husky,Betina,Belang tiga,2023-11-04
+PET-0168,USR-0110,Cipluk,Kucing,domestik,Betina,Putih abu,2024-04-30
+PET-0169,USR-0009,Jojo,Anjing,shih tzu,Betina,Putih abu,2021-08-17
+PET-0170,USR-0111,Boy,Anjing,Pomeranian,Jantan,Belang tiga,2021-10-14
+PET-0171,USR-0028,Bella,Kucing,domestik,Betina,Oranye,2018-04-08
+PET-0172,USR-0084,Coco,Kucing , Persia,Jantan,Putih abu,2017-11-16
+PET-0173,USR-0035,Coco,Kucing,domestik,Betina,Belang tiga,2016-10-24
+PET-0174,USR-0056,Mochi,KUCING, British Shorthair,Jantan,Belang tiga,2022-09-22
+PET-0175,USR-0104,Coco,kucing,Anggora,Betina,Abu-abu,2020-12-06
+PET-0176,USR-0125,Luna,Kucing,British Shorthair,Jantan,Putih abu,2021-12-09
+PET-0177,USR-0025,Bonbon,Kucing, British Shorthair,Betina,Oranye,2019-09-10
+PET-0178,USR-0121,Oreo,Kucing, Persia,Jantan,Coklat,2025-01-30
+PET-0179,USR-0052,Lucky,anjing,Shih Tzu,Jantan,Hitam,2025-02-20
+PET-0180,USR-0129,Chiko,Anjing, Lokal,Jantan,Putih,2020-03-04
+PET-0181,USR-0074,Simba,Kucing,persia,Jantan,Putih,2018-02-04
+PET-0182,USR-0127,Blacky,Anjing ,Shih Tzu,Jantan,Oranye,2024-11-17
+PET-0183,USR-0083,Boy,Anjing,Pomeranian,Betina,Putih,2019-12-24
+PET-0184,USR-0099,Cipluk,Kucing,Domestik,Betina,Coklat putih,2016-10-22
+PET-0185,USR-0087,Cipluk,Kucing ,Domestik,Betina,Abu-abu,2017-03-09
+PET-0186,USR-0044,Bobby,Anjing,Pomeranian,Jantan,Coklat,2021-08-10
+PET-0187,USR-0076,Oreo,Kucing,Domestik,Betina,Oranye,2025-04-16
+PET-0188,USR-0125,Simba,Kucing,Domestik,Jantan,Oranye,2023-07-23
+PET-0189,USR-0015,Molly,Kucing,domestik,Jantan,Hitam,2017-01-21
+PET-0190,USR-0047,Garfield,Kucing ,Persia,Betina,Krem,2018-06-14
+PET-0191,USR-0119,Chiko,ANJING,Poodle,Betina,Oranye,2024-11-11
+PET-0192,USR-0039,Pusi,Kucing,Domestik,Betina,Hitam,2018-04-03
+PET-0193,USR-0012,Molly,Kucing ,maine coon,Betina,Putih,2022-11-15
+PET-0194,USR-0094,Molly,kucing,Domestik,Jantan,Coklat putih,2018-11-09
+PET-0195,USR-0105,Cipluk,Kucing,Persia,Betina,Belang tiga,2018-09-07
+PET-0196,USR-0078,Blacky,anjing,Lokal,Betina,Putih abu,2024-07-03
+PET-0197,USR-0033,Bella,Kucing,Anggora,Jantan,Abu-abu,2023-11-03
+PET-0198,USR-0065,Max,Anjing,Shih Tzu,Jantan,Putih abu,2022-09-22
+PET-0199,USR-0008,Coco,Kucing ,domestik,Jantan,Oranye,2024-10-01
+PET-0200,USR-0002,Jojo,Anjing,Shih Tzu,Betina,Krem,2020-10-25
+PET-0201,USR-0096,Jojo,Anjing,Shih Tzu,Jantan,Belang tiga,2016-12-01
+PET-0202,USR-0024,Bonbon,Kucing, Anggora,Jantan,Abu-abu,2023-05-27
+PET-0203,USR-0126,Bella,Kucing ,Domestik,Jantan,Oranye,2024-02-25
+PET-0204,USR-0056,Kiki,Kucing,Maine Coon,Betina,Hitam,2018-11-14
+PET-0205,USR-0070,Nala,Kucing ,Maine Coon,Jantan,Krem,2017-09-14
+PET-0206,USR-0008,Blacky,Anjing, Golden Retriever,Betina,Coklat putih,2025-01-11
+PET-0207,USR-0045,Buddy,Anjing ,Pomeranian,Betina,Putih,2021-04-26
+PET-0208,USR-0031,Oyen,Kucing, Domestik,Jantan,Belang tiga,2025-05-24
+PET-0209,USR-0058,Simba,Kucing,Domestik,Jantan,Hitam,2024-02-16
+PET-0210,USR-0049,Molly,Kucing , Maine Coon,Jantan,Belang tiga,2019-12-29
+PET-0211,USR-0108,Oreo,Kucing, Domestik,Betina,Putih abu,2019-04-07
+PET-0212,USR-0057,Oyen,kucing,Domestik,Betina,Putih,2018-07-30
+PET-0213,USR-0023,Tom,Kucing,Persia,Jantan,Oranye,2025-03-20
+PET-0214,USR-0120,Nala,Kucing, Domestik,Betina,Coklat,2019-05-21
+PET-0215,USR-0043,Kiki,Kucing,Domestik,Jantan,Coklat,2020-05-16
+PET-0216,USR-0041,Kiki,kucing,Domestik,Betina,Putih,2024-05-21
+PET-0217,USR-0024,Cipluk,Kucing ,Persia,Betina,Putih abu,2021-04-14
+PET-0218,USR-0107,Brownie,Anjing,Golden Retriever,Betina,Putih,2019-07-13
+PET-0219,USR-0041,Mochi,Kucing,Domestik,Betina,Hitam,2016-10-24
+PET-0220,USR-0102,Brownie,Anjing,pug,Betina,Krem,2017-09-01
