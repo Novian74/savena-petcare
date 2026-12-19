@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { HeartPulse, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { whatsappLink } from "./whatsapp";
 
@@ -33,7 +33,7 @@ export function Brand({ footer = false, portal = false }) {
   return (
     <Link to="/" className="brand" aria-label="Savena Petcare, beranda">
       <span className="brand-mark">
-        <HeartPulse size={20} strokeWidth={2.2} />
+        <img src="/media/savena-logo.png" alt="" />
       </span>
       <span>
         <strong>{footer || portal ? "SAVENA PETCARE" : "SAVENA"}</strong>
