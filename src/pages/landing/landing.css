@@ -192,6 +192,9 @@
   height: 100%;
   object-fit: cover;
 }
+.hero-photo img {
+  object-position: center 30%;
+}
 .hero-photo::after {
   position: absolute;
   inset: 54% 0 0;
@@ -471,7 +474,7 @@
   background: #d6e9ee;
 }
 .doctor-photo img {
-  object-position: 50% 30%;
+  object-position: center 12%;
 }
 .doctor-photo figcaption {
   display: flex;

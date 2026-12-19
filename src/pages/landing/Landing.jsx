@@ -436,15 +436,15 @@ export default function Landing() {
           <div className="hero-visual">
             <figure className="hero-photo">
               <img
-                src="/media/clinic-hero.webp"
-                alt="Ilustrasi pemeriksaan hewan peliharaan di klinik"
+                src="/media/doctor-hero.jpg"
+                alt="drh. Yuriska Nurhastuti"
                 fetchPriority="high"
               />
               <figcaption className="photo-credit">
                 <div>
                   <small>DOKTER HEWAN SAVENA</small>
                   <strong>drh. Yuriska Nurhastuti</strong>
-                  <span>Savena Petcare · Foto ilustrasi</span>
+                  <span>Savena Petcare</span>
                 </div>
                 <BadgeCheck size={22} />
               </figcaption>
@@ -541,13 +541,13 @@ export default function Landing() {
           <div className="doctor-card">
             <figure className="doctor-photo">
               <img
-                src="/media/doctor-portrait.webp"
-                alt="Foto ilustrasi dokter hewan"
+                src="/media/doctor-portrait.jpg"
+                alt="drh. Yuriska Nurhastuti"
                 loading="lazy"
               />
               <figcaption>
                 <Shield size={18} />
-                <span>Foto ilustrasi · Savena Petcare</span>
+                <span>Dokter Hewan · Savena Petcare</span>
               </figcaption>
             </figure>
             <div className="doctor-copy">

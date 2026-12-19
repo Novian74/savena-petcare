@@ -30,7 +30,9 @@ function readSession() {
 function DoctorAvatar({ user }) {
   return (
     <div className="doctor-avatar">
-      <img src="/media/doctor-portrait.webp" alt="" />
+      <span className="doctor-avatar-photo">
+        <img src="/media/doctor-portrait.jpg" alt="" />
+      </span>
       <div>
         <strong>{user.name}</strong>
         <small>Dokter Hewan</small>
