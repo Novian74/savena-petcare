@@ -2,4 +2,8 @@ node_modules/
 dist/
 .demo/
 .env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
 *.log

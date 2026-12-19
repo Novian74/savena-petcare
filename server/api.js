@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken'
 import { clinic, doctorInitials, hoursSummary, hoursToday } from '../clinic.js'
 import { registerBoarding } from './boarding.js'
 import { createAmbulatorPdf } from './ambulator.js'
+import { askReceptionist } from './chat.js'
 import { findActiveService, listServices, registerServices } from './services.js'
 
 const text = (length) => Joi.string().trim().max(length)
@@ -133,8 +134,8 @@ export function createApi(db) {
     await db.query('SELECT 1')
     res.json({ status: 'ok', database: 'PostgreSQL' })
   })
-  api.post('/chat', validate(Joi.object({ message: text(500).required() })), (req, res) => {
-    res.json(chatReply(req.input.message))
+  api.post('/chat', validate(Joi.object({ message: text(500).required() })), async (req, res) => {
+    res.json(await askReceptionist(req.input.message, chatReply))
   })
 
   const loginSchema = Joi.object({

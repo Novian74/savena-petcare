@@ -111,26 +111,13 @@ function Receptionist({ book }) {
   const [pending, setPending] = useState(false);
   const [messages, setMessages] = useState([
     {
-      from: "visitor",
-      text: "Halo, Savena Petcare buka jam berapa hari ini?",
-    },
-    {
       from: "assistant",
-      text: `Halo! Jam buka Savena Petcare hari ini pukul ${hoursToday()}.`,
-    },
-    {
-      from: "visitor",
-      text: "Kalau hewan peliharaan saya sedang sakit, bagaimana cara konsultasi?",
-    },
-    {
-      from: "assistant",
-      text: "Hubungi klinik agar tim bisa membantu menyiapkan pemeriksaan dengan dokter hewan.",
-      kind: "doctor",
+      text: `Halo! Savena Petcare buka hari ini pukul ${hoursToday()}. Mau tanya soal layanan, lokasi, atau syarat penitipan hewan?`,
     },
   ]);
   const log = useRef(null);
   useEffect(() => {
-    if (log.current && (messages.length > 4 || pending))
+    if (log.current && (messages.length > 1 || pending))
       log.current.scrollTop = log.current.scrollHeight;
   }, [messages, pending]);
 
@@ -174,7 +161,7 @@ function Receptionist({ book }) {
         </div>
       </div>
       <div className="reception-notice">
-        <Shield size={15} /> Informasi umum dan administrasi klinik.
+        <Shield size={15} /> Asisten AI untuk informasi umum. Hindari mengirim data pribadi.
       </div>
       <div className="chat-log" role="log" aria-live="polite" ref={log}>
         {messages.map(({ from, text, kind }, index) => (

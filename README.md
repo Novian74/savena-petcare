@@ -59,6 +59,23 @@ Setelah profil dokter tersedia di tabel `pemilik`, atur `SAVENA_DOCTOR_EMAIL` da
 
 Lihat [contoh konfigurasi](.env.example) untuk pengaturan lokal. Untuk menjalankan hasil build bersama API, gunakan `npm run build` lalu `npm start`.
 
+## Resepsionis virtual
+
+React mengirim pertanyaan ke `POST /api/chat` di Express. Express memvalidasi pesan (maksimal 500 karakter) lalu menandatangani permintaan ke FastAPI di `/api/genai`. Kode Python mengadaptasi [chatbot tim Gen AI Savena](https://github.com/nflsyah/Chatbot_GenAI_Savena/tree/e158d1700a32080d6bafaa4596b6cc685099a0e0) dengan model klasifikasi intent, pencarian BM25 dan TF-IDF, FAQ, serta aturan medis dan tarif dari tim.
+
+Gemini 3.8 Flash menerima kata kunci yang disaring dan konteks dari materi publik klinik. Riwayat percakapan tidak disimpan di database. Jika kuota habis, chatbot menggunakan jawaban FAQ yang relevan atau panduan lokal Express. Tarif awal, kapasitas dan jadwal di materi AI perlu diperbarui ketika kebijakan klinik berubah.
+
+Di Vercel, atur `GEMINI_API_KEY` sebagai Secret Production. FastAPI dan Express berjalan di proyek yang sama dan memakai `JWT_SECRET` untuk memverifikasi tanda tangan pesan. Endpoint `GET /api/genai` memeriksa konfigurasi tanpa memanggil model. Untuk menguji dengan pertanyaan umum, cek nilai `provider` di respons `POST /api/chat` (`gemini` atau `faq`). Jawaban medis dan tarif diproses tanpa Gemini.
+
+Untuk menjalankan kedua server di komputer sendiri, gunakan Python 3.12 di virtual environment, siapkan `JWT_SECRET` dan `GENAI_URL=http://127.0.0.1:8000` di `.env`, lalu jalankan perintah berikut. Kunci Gemini lokal bersifat opsional untuk pengujian FAQ.
+
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn api.genai:app --env-file .env
+```
+
+Jalankan `npm run dev` pada terminal lain. Tanpa `GENAI_URL`, server lokal langsung menggunakan panduan Express.
+
 ## Deploy di Vercel
 
 Untuk menampilkan laporan di Dashboard Analitik, isi `SAVENA_LOOKER_REPORT_PATH` di lingkungan server dengan bagian URL setelah `/embed/`. Contoh formatnya ada di [.env.example](.env.example). Atur izin akses laporan di Looker Studio.
