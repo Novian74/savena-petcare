@@ -2,7 +2,7 @@
 Retrieval leksikal dari knowledge base dan FAQ Savena.
 
 BM25 (kata) + TF-IDF karakter (tahan typo/imbuhan), dengan ekspansi sinonim
-  3. Skor digabung; konteks hanya diteruskan bila cukup relevan
+Skor digabung dan konteks hanya diteruskan bila cukup relevan.
 """
 
 import math
@@ -10,8 +10,7 @@ import os
 import re
 from collections import Counter
 
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+from savena_ai.services.tfidf import characters, tfidf
 
 from savena_ai.core.config import settings
 from savena_ai.core.text import normalize_text
@@ -88,10 +87,11 @@ class KnowledgeService:
         df = Counter(term for d in docs for term in d)
         self.idf = {t: math.log(1 + (len(docs) - n + 0.5) / (n + 0.5)) for t, n in df.items()}
 
-        self.char_vectorizer = TfidfVectorizer(
-            preprocessor=normalize_text, analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True
-        )
-        self.char_matrix = self.char_vectorizer.fit_transform(self.chunks)
+        grams = [list(characters(normalize_text(c))) for c in self.chunks]
+        counts = Counter(term for row in grams for term in set(row))
+        self.char_idf = {term: 1 + math.log((1 + len(grams)) / (1 + count))
+                         for term, count in counts.items()}
+        self.char_matrix = [tfidf(row, self.char_idf) for row in grams]
 
     def _bm25(self, terms, k1=1.5, b=0.75):
         """Dinormalisasi 0..1 terhadap skor maksimum teoritis query."""
@@ -110,7 +110,8 @@ class KnowledgeService:
     def retrieve(self, query, top_k=3):
         expanded = expand_query(query)
         bm25 = self._bm25(tokenize(expanded))
-        chars = cosine_similarity(self.char_vectorizer.transform([expanded]), self.char_matrix)[0]
+        vector = tfidf(characters(normalize_text(expanded)), self.char_idf)
+        chars = [sum(row.get(t, 0) * weight for t, weight in vector.items()) for row in self.char_matrix]
         lexical = [0.6 * b + 0.4 * c for b, c in zip(bm25, chars)]
         items = [{"content": c, "score": float(score)} for c, score in zip(self.chunks, lexical)]
         return sorted(items, key=lambda x: x["score"], reverse=True)[:top_k]

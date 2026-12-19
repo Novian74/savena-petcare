@@ -1,85 +1,40 @@
-import logging
-import os
-import hashlib
-from pathlib import Path
+"""Inference for the team's three-fold sigmoid-calibrated LinearSVC."""
+import gzip
+import json
+import math
 
-import joblib
-
-logger = logging.getLogger("savena.intent")
+from savena_ai.services.tfidf import characters, tfidf, words
 
 
 class IntentService:
-
-    EXPECTED_CLASSES = {
-        "info_layanan",
-        "info_klinik_jadwal",
-        "tanya_tarif_layanan",
-        "produk_retail",
-        "keluhan_medis_darurat",
-        "di_luar_konteks",
-    }
-
     def __init__(self, model_path):
+        with gzip.open(model_path, "rt", encoding="utf8") as f:
+            self.model = json.load(f)
+        self.features = []
+        offset = 0
+        for analyzer, (vocab, idfs) in zip((words, characters), self.model.pop("vectors")):
+            self.features.append((analyzer, dict(zip(vocab, idfs)),
+                                  {t: offset + i for i, t in enumerate(vocab)}))
+            offset += len(vocab)
 
-        self.model = None
-        self.model_path = model_path
+    def probabilities(self, text):
+        vector = {}
+        for analyzer, idfs, indices in self.features:
+            for t, value in tfidf(analyzer(text.lower()), idfs).items():
+                vector[indices[t]] = value
 
-        if not os.path.exists(model_path):
-            logger.error(
-                "Intent artifact tidak ditemukan: %s",
-                model_path
-            )
-            return
-
-        try:
-            # Only the team's reviewed e158d17 pipeline may be deserialized.
-            digest = hashlib.sha256(Path(model_path).read_bytes()).hexdigest()
-            if digest != "391cafcadc87de35e5e26ae49b93c6b9e644649d8d52292951e1cfba135da2fc":
-                raise ValueError("Checksum model tidak sesuai")
-            self.model = joblib.load(model_path)
-
-            classes = set(
-                str(c) for c in self.model.classes_
-            )
-
-            logger.info(
-                "Intent artifact berhasil dimuat | path=%s | classes=%s",
-                model_path,
-                sorted(classes)
-            )
-
-            missing = self.EXPECTED_CLASSES - classes
-
-            if missing:
-                logger.warning(
-                    "Intent artifact belum memiliki kelas: %s",
-                    sorted(missing)
-                )
-
-        except Exception:
-            logger.exception(
-                "Gagal memuat intent artifact: %s",
-                model_path
-            )
-            self.model = None
+        scores = [0.0] * len(self.model["classes"])
+        for fold in self.model["folds"]:
+            probs = []
+            for coef, bias, a, b in fold:
+                decision = bias + sum(coef[i] * v for i, v in vector.items())
+                probs.append(1 / (1 + math.exp(a * decision + b)))
+            total = sum(probs)
+            for i, prob in enumerate(probs):
+                scores[i] += prob / total
+        return [s / len(self.model["folds"]) for s in scores]
 
     def predict(self, text):
-
-        if self.model is None:
-            return {
-                "intent": "unknown",
-                "confidence": 0.0
-            }
-
-        probabilities = self.model.predict_proba(
-            [text]
-        )[0]
-
-        classes = self.model.classes_
-
-        best_idx = probabilities.argmax()
-
-        return {
-            "intent": str(classes[best_idx]),
-            "confidence": float(probabilities[best_idx])
-        }
+        scores = self.probabilities(text)
+        best = scores.index(max(scores))
+        return {"intent": self.model["classes"][best], "confidence": scores[best]}

@@ -67,6 +67,8 @@ Gemini 3.8 Flash menerima kata kunci yang disaring dan konteks dari materi publi
 
 Di Vercel, atur `GEMINI_API_KEY` sebagai Secret Production. FastAPI dan Express berjalan di proyek yang sama dan memakai `JWT_SECRET` untuk memverifikasi tanda tangan pesan. Endpoint `GET /api/genai` memeriksa konfigurasi tanpa memanggil model. Untuk menguji dengan pertanyaan umum, cek nilai `provider` di respons `POST /api/chat` (`gemini` atau `faq`). Jawaban medis dan tarif diproses tanpa Gemini.
 
+Model LinearSVC terkalibrasi dijalankan dari bobot `savena_ai/intent_pipeline.json.gz` agar fungsi Python tetap ringan. Untuk membuat ulang berkas ini dari artefak asli tim, jalankan `python scripts/export_intent.py` di lingkungan terpisah dengan scikit-learn 1.7.2 dan joblib. Server tidak perlu memuat file pickle.
+
 Untuk menjalankan kedua server di komputer sendiri, gunakan Python 3.12 di virtual environment, siapkan `JWT_SECRET` dan `GENAI_URL=http://127.0.0.1:8000` di `.env`, lalu jalankan perintah berikut. Kunci Gemini lokal bersifat opsional untuk pengujian FAQ.
 
 ```sh
