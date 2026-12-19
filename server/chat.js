@@ -20,7 +20,7 @@ export async function askReceptionist(message, fallback) {
       redirect: 'error',
       headers: { 'Content-Type': 'application/json', 'X-Chat-Time': time, 'X-Chat-Signature': signature },
       body: JSON.stringify({ message }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(49000),
     })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const { answer, status, provider } = await response.json()

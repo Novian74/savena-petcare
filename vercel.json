@@ -3,8 +3,8 @@
   "framework": "vite",
   "regions": ["sin1"],
   "functions": {
-    "api/index.js": { "includeFiles": "server/templates/**/*.pdf", "maxDuration": 45 },
-    "api/genai.py": { "includeFiles": "savena_ai/**", "maxDuration": 40 }
+    "api/index.js": { "includeFiles": "server/templates/**/*.pdf", "maxDuration": 60 },
+    "api/genai.py": { "includeFiles": "savena_ai/**", "maxDuration": 55 }
   },
   "rewrites": [
     { "source": "/api/:path((?!genai$).*)", "destination": "/api/index" },

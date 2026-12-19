@@ -91,7 +91,8 @@ class ChatbotService:
                 user_message=message,
                 context=context,
             )
-        except Exception:
+        except Exception as exc:
+            logger.warning("Gemini unavailable (%s, %s)", type(exc).__name__, getattr(exc, "code", "-"))
             # Only use an actual FAQ answer, never a prompt or a raw knowledge section.
             faq = next((item for item in retrieved if item["content"].startswith("Q:")
                         and item["score"] >= max(0.26, best_score * 0.85)), None)

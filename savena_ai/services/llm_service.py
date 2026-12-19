@@ -16,7 +16,7 @@ class GeminiService:
             self.client = genai.Client(
                 api_key=os.environ["GEMINI_API_KEY"],
                 http_options=types.HttpOptions(
-                    timeout=15000, retry_options=types.HttpRetryOptions(attempts=1)
+                    timeout=38000, retry_options=types.HttpRetryOptions(attempts=1)
                 ),
             )
 
@@ -38,10 +38,10 @@ class GeminiService:
             config={
                 "system_instruction": (
                     f"{system_prompt}\n\nOFFICIAL RETRIEVED KNOWLEDGE:\n<context>\n{context}\n</context>\n"
-                    "Jawab singkat dalam teks biasa tanpa Markdown. Jangan menambahkan tautan."
+                    "Jawab langsung dalam maksimal 3 kalimat tanpa Markdown atau tautan."
                 ),
                 "temperature": 0.2,
-                "max_output_tokens": 1024,
+                "max_output_tokens": 2048,
                 "thinking_config": {"thinking_level": "low"},
             },
         )
