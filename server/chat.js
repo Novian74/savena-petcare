@@ -29,7 +29,8 @@ export async function askReceptionist(message, fallback) {
     if (['medical', 'output_medical_violation'].includes(status)) kind = 'doctor'
     else if (['knowledge_not_found', 'pricing', 'output_price_violation'].includes(status)) kind = 'contact'
     else if (status === 'success' && /alamat|lokasi|peta|maps/i.test(message)) kind = 'map'
-    return { message: answer, kind, status, provider }
+    const model = provider?.startsWith('gemini-') ? provider : undefined
+    return { message: answer, kind, status, provider: model ? 'gemini' : provider, model }
   } catch (error) {
     console.warn('Layanan AI tidak tersedia', error.name, error.message.match(/^HTTP \d+$/)?.[0] || '')
     return fallback(message)

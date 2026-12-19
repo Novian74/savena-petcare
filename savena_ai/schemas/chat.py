@@ -25,5 +25,5 @@ class ChatResponse(BaseModel):
     confidence: float | None = None
     retrieval_score: float | None = None
     provider: str | None = Field(
-        default=None, description="Sumber jawaban (gemini/faq), jika ada."
+        default=None, description="Nama model Gemini atau faq, jika ada."
     )
