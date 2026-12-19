@@ -12,7 +12,7 @@ export function patientHistoryPath(id) {
   return `/dokter/pasien/${encodeURIComponent(id)}/rekam-medis`;
 }
 
-export default function PatientHistory({ pet, visits, services, doctor, onSave, request }) {
+export default function PatientHistory({ pet, visits, services, doctor, onSave, onDetail, request }) {
   const [addingVisit, setAddingVisit] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -115,6 +115,9 @@ export default function PatientHistory({ pet, visits, services, doctor, onSave, 
                       <div><dt>Terapi</dt><dd>{[visit.treatment, visit.medication].filter(Boolean).join("\n") || "—"}</dd></div>
                       <div><dt>Paraf</dt><dd>{visit.signature || "—"}</dd></div>
                     </dl>
+                    <button type="button" className="text-button" onClick={() => onDetail(visit)}>
+                      Detail kunjungan
+                    </button>
                   </details>
                 );
               })}

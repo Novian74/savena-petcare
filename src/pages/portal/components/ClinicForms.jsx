@@ -29,18 +29,6 @@ function PetSelect({ pets, preselected, locked = false }) {
   );
 }
 
-export function QueueForm({ pets, onSave, close }) {
-  return (
-    <SaveForm close={close} onSave={onSave} label="Masukkan antrean">
-      <PetSelect pets={pets} />
-      <label className="field">
-        Tujuan kunjungan
-        <textarea name="complaint" required rows="3" maxLength={500} />
-      </label>
-    </SaveForm>
-  );
-}
-
 export function VitalFields({ required = false, visit }) {
   return (
     <>

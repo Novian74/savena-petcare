@@ -124,6 +124,11 @@
   border-top: 1px solid var(--line);
   font-size: 12px;
 }
+.history-entries details > .text-button {
+  margin: 0 12px 10px;
+  min-height: 32px;
+  font-size: 12px;
+}
 .history-entries dt {
   font-weight: 750;
 }

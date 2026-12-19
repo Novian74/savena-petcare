@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft, BarChart3, BedDouble, Menu, PawPrint, Settings, ShieldCheck,
 } from "lucide-react";
@@ -7,12 +7,12 @@ import { Alert, api, Brand, Dialog } from "../../shared/common";
 import Boarding from "./boarding/Boarding";
 import BoardingSettings from "./boarding/BoardingSettings";
 import Login from "./components/Login";
-import { QueueForm, RecordDetail, RecordForm } from "./components/ClinicForms";
+import { RecordDetail, RecordForm } from "./components/ClinicForms";
 import Dashboard from "./dashboard/Dashboard";
 import SaveForm from "./components/SaveForm";
 import Patients from "./patients/Patients";
 import PatientForm from "./patients/PatientForm";
-import PatientHistory, { patientHistoryPath } from "./records/PatientHistory";
+import PatientHistory from "./records/PatientHistory";
 import ClinicSettings from "./settings/ClinicSettings";
 import "./portal.css";
 
@@ -41,7 +41,6 @@ function DoctorAvatar({ user }) {
 
 function DoctorWorkspace({ session, endSession }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const { patientId } = useParams();
   const sectionPath = location.pathname.toLowerCase().replace(/\/$/, "");
   const isPatients = sectionPath === "/dokter/pasien";
@@ -54,7 +53,6 @@ function DoctorWorkspace({ session, endSession }) {
   const [notice, setNotice] = useState("");
   const [menu, setMenu] = useState(false);
   const [modal, setModal] = useState(null);
-  const [calling, setCalling] = useState(false);
   const hasData = data !== null;
   const request = useCallback(
     async (url, options) => {
@@ -75,12 +73,6 @@ function DoctorWorkspace({ session, endSession }) {
   useEffect(() => {
     refresh().catch((failure) => setError(failure.message));
   }, [refresh]);
-
-  useEffect(() => {
-    if (hasData && sectionPath === "/dokter" && location.hash === "#rekam-medis") {
-      document.getElementById("rekam-medis")?.scrollIntoView();
-    }
-  }, [hasData, sectionPath, location.key, location.hash]);
 
   async function save(url, body, message, method) {
     await request(url, { body, method });
@@ -115,35 +107,12 @@ function DoctorWorkspace({ session, endSession }) {
     }));
   }
 
-  async function call(id) {
-    setCalling(true);
-    setError("");
-    try {
-      await request("/queue/call", { body: id ? { id } : {} });
-      setNotice("Pasien dipanggil ke ruang periksa.");
-      await refresh();
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setCalling(false);
-    }
-  }
-
   function open(dialog) {
     setNotice("");
     setError("");
-    if (dialog.kind === "record-by-id") {
-      const record = data.records.find((visit) => visit.id === dialog.id);
-      if (record) setModal({ kind: "detail", record });
-    } else setModal(dialog);
+    setModal(dialog);
   }
   const close = () => setModal(null);
-
-  function seeRecords(id) {
-    setModal(null);
-    setMenu(false);
-    navigate(patientHistoryPath(id));
-  }
 
   return (
     <div className="portal">
@@ -216,7 +185,7 @@ function DoctorWorkspace({ session, endSession }) {
         ) : (
           <main className="portal-main">
             <Alert>{error}</Alert>
-            {notice && (
+            {notice && (isPatients || patientId) && (
               <div className="success-notice" role="status">
                 <ShieldCheck size={17} />
                 {notice}
@@ -248,16 +217,11 @@ function DoctorWorkspace({ session, endSession }) {
                 visits={data.records.filter((visit) => visit.petId === patientId)}
                 services={data.services}
                 doctor={session.user}
+                onDetail={(record) => open({ kind: "detail", record })}
                 onSave={(body) => save("/records", body, "Kunjungan tersimpan.")}
               />
             ) : (
-              <Dashboard
-                data={data}
-                open={open}
-                call={call}
-                calling={calling}
-                seeRecords={seeRecords}
-              />
+              <Dashboard reportPath={data.reportPath} />
             ))}
           </main>
         )}
@@ -287,15 +251,6 @@ function DoctorWorkspace({ session, endSession }) {
                 modal.patient ? "PUT" : "POST",
               )
             }
-          />
-        </Dialog>
-      )}
-      {modal?.kind === "queue" && (
-        <Dialog title="Daftar cepat antrean" close={close}>
-          <QueueForm
-            pets={data.pets}
-            close={close}
-            onSave={(body) => save("/queue", body, "Pasien masuk antrean.")}
           />
         </Dialog>
       )}
